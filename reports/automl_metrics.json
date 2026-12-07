@@ -1,0 +1,29 @@
+{
+    "model": "flaml",
+    "best_estimator": "xgboost",
+    "best_config": {
+        "n_estimators": 49,
+        "max_leaves": 4,
+        "min_child_weight": 47.409266070945165,
+        "learning_rate": 0.13194051072712573,
+        "subsample": 0.7373324312353148,
+        "colsample_bylevel": 0.8354802951031732,
+        "colsample_bytree": 1.0,
+        "reg_alpha": 0.17893693551715328,
+        "reg_lambda": 0.02335450707989317
+    },
+    "model_size_bytes": 47497,
+    "average_precision": 0.7711364702627515,
+    "roc_auc": 0.9633774319114132,
+    "precision": 0.22330097087378642,
+    "recall": 0.8070175438596491,
+    "f1": 0.34980988593155893,
+    "threshold": 0.01131968665868044,
+    "alerts": 206,
+    "true_positives": 46,
+    "false_positives": 160,
+    "false_negatives": 11,
+    "true_negatives": 56746,
+    "training_seconds": 300.587432100001,
+    "run_id": "41765955a57f4cde882ce7c3377d440a"
+}

@@ -29,3 +29,19 @@ stages:
     metrics:
       - reports/baseline_metrics.json:
           cache: false
+
+  automl:
+    cmd: python src/automl_flaml.py
+    deps:
+      - src/automl_flaml.py
+      - data/processed/train.csv
+      - data/processed/validation.csv
+    params:
+      - project.random_state
+      - automl
+      - business
+    outs:
+      - models/automl
+    metrics:
+      - reports/automl_metrics.json:
+          cache: false

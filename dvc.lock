@@ -71,3 +71,38 @@ stages:
       hash: md5
       md5: e07a3f355e812eb536ba495d9217cf05
       size: 988
+  automl:
+    cmd: python src/automl_flaml.py
+    deps:
+    - path: data/processed/train.csv
+      hash: md5
+      md5: 6839107fd1b75011f6affad01347d9a1
+      size: 90656342
+    - path: data/processed/validation.csv
+      hash: md5
+      md5: b076601e2139bfd6dce23440b8c92a81
+      size: 30291484
+    - path: src/automl_flaml.py
+      hash: md5
+      md5: eb44664cca33b8f84e89e91357466579
+      size: 4563
+    params:
+      params.yaml:
+        automl:
+          time_budget: 300
+          metric: ap
+        business:
+          daily_alert_budget: 500
+          expected_daily_transactions: 140000
+          max_latency_ms: 100
+        project.random_state: 42
+    outs:
+    - path: models/automl
+      hash: md5
+      md5: 14a1d3ceb1a016b85c5e896290cbda00.dir
+      size: 47497
+      nfiles: 1
+    - path: reports/automl_metrics.json
+      hash: md5
+      md5: 8c08b0ecde529b22a4297b0ad27e4d25
+      size: 940

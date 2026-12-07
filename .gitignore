@@ -7,3 +7,4 @@ mlartifacts/
 .ipynb_checkpoints/
 node_modules/
 .expo/
+.venv-prefect/

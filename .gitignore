@@ -8,3 +8,4 @@ mlartifacts/
 node_modules/
 .expo/
 .venv-prefect/
+.venv-h2o/

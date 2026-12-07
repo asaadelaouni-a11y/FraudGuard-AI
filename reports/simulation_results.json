@@ -1,0 +1,411 @@
+{
+    "requested_transactions": 50,
+    "successful_transactions": 50,
+    "simulated_frauds": 5,
+    "decisions": {
+        "APPROVED": 44,
+        "BLOCKED": 6
+    },
+    "results": [
+        {
+            "actual_class": 0,
+            "predicted_class": 0,
+            "amount": 0.89,
+            "risk_score": 7.160108945917786e-06,
+            "decision": "APPROVED",
+            "http_latency_ms": 13.78919999115169
+        },
+        {
+            "actual_class": 0,
+            "predicted_class": 0,
+            "amount": 91.99,
+            "risk_score": 0.14209954434226968,
+            "decision": "APPROVED",
+            "http_latency_ms": 21.09789999667555
+        },
+        {
+            "actual_class": 0,
+            "predicted_class": 0,
+            "amount": 224.93,
+            "risk_score": 0.031260687847396176,
+            "decision": "APPROVED",
+            "http_latency_ms": 19.93550000770483
+        },
+        {
+            "actual_class": 1,
+            "predicted_class": 1,
+            "amount": 120.54,
+            "risk_score": 0.9999999999513229,
+            "decision": "BLOCKED",
+            "http_latency_ms": 21.846400006324984
+        },
+        {
+            "actual_class": 0,
+            "predicted_class": 0,
+            "amount": 0.89,
+            "risk_score": 0.05530646796796743,
+            "decision": "APPROVED",
+            "http_latency_ms": 21.31559999543242
+        },
+        {
+            "actual_class": 1,
+            "predicted_class": 1,
+            "amount": 4.87,
+            "risk_score": 0.9999999958154699,
+            "decision": "BLOCKED",
+            "http_latency_ms": 28.213900004629977
+        },
+        {
+            "actual_class": 0,
+            "predicted_class": 0,
+            "amount": 15.0,
+            "risk_score": 0.005351417234191998,
+            "decision": "APPROVED",
+            "http_latency_ms": 28.193000005558133
+        },
+        {
+            "actual_class": 0,
+            "predicted_class": 0,
+            "amount": 9.03,
+            "risk_score": 0.006442292393242975,
+            "decision": "APPROVED",
+            "http_latency_ms": 15.377300005638972
+        },
+        {
+            "actual_class": 0,
+            "predicted_class": 0,
+            "amount": 60.5,
+            "risk_score": 0.017973328717627923,
+            "decision": "APPROVED",
+            "http_latency_ms": 22.068200007197447
+        },
+        {
+            "actual_class": 0,
+            "predicted_class": 0,
+            "amount": 100.0,
+            "risk_score": 0.00010355412073861132,
+            "decision": "APPROVED",
+            "http_latency_ms": 22.97030000772793
+        },
+        {
+            "actual_class": 0,
+            "predicted_class": 0,
+            "amount": 39.0,
+            "risk_score": 0.014777682009946126,
+            "decision": "APPROVED",
+            "http_latency_ms": 19.596700003603473
+        },
+        {
+            "actual_class": 0,
+            "predicted_class": 0,
+            "amount": 45.0,
+            "risk_score": 0.009223721717375608,
+            "decision": "APPROVED",
+            "http_latency_ms": 15.597599995089695
+        },
+        {
+            "actual_class": 0,
+            "predicted_class": 0,
+            "amount": 1.99,
+            "risk_score": 0.0584062653706054,
+            "decision": "APPROVED",
+            "http_latency_ms": 26.226999994833022
+        },
+        {
+            "actual_class": 0,
+            "predicted_class": 0,
+            "amount": 15.16,
+            "risk_score": 0.007457895165624682,
+            "decision": "APPROVED",
+            "http_latency_ms": 15.395900001749396
+        },
+        {
+            "actual_class": 0,
+            "predicted_class": 0,
+            "amount": 168.9,
+            "risk_score": 0.002100174710152592,
+            "decision": "APPROVED",
+            "http_latency_ms": 20.882099997834302
+        },
+        {
+            "actual_class": 0,
+            "predicted_class": 0,
+            "amount": 30.31,
+            "risk_score": 0.04203142154818084,
+            "decision": "APPROVED",
+            "http_latency_ms": 19.83730000210926
+        },
+        {
+            "actual_class": 0,
+            "predicted_class": 0,
+            "amount": 159.0,
+            "risk_score": 0.006001060833632903,
+            "decision": "APPROVED",
+            "http_latency_ms": 20.124899994698353
+        },
+        {
+            "actual_class": 1,
+            "predicted_class": 1,
+            "amount": 1.0,
+            "risk_score": 0.9999999881513436,
+            "decision": "BLOCKED",
+            "http_latency_ms": 25.606299997889437
+        },
+        {
+            "actual_class": 1,
+            "predicted_class": 1,
+            "amount": 925.31,
+            "risk_score": 0.9999999641108208,
+            "decision": "BLOCKED",
+            "http_latency_ms": 20.445800008019432
+        },
+        {
+            "actual_class": 0,
+            "predicted_class": 0,
+            "amount": 1.99,
+            "risk_score": 0.13393150226739037,
+            "decision": "APPROVED",
+            "http_latency_ms": 20.917200003168546
+        },
+        {
+            "actual_class": 0,
+            "predicted_class": 0,
+            "amount": 12.94,
+            "risk_score": 0.2100006345674908,
+            "decision": "APPROVED",
+            "http_latency_ms": 23.958899997523986
+        },
+        {
+            "actual_class": 0,
+            "predicted_class": 0,
+            "amount": 40.0,
+            "risk_score": 0.04286220096395135,
+            "decision": "APPROVED",
+            "http_latency_ms": 24.484099994879216
+        },
+        {
+            "actual_class": 0,
+            "predicted_class": 0,
+            "amount": 46.7,
+            "risk_score": 0.016990270132212593,
+            "decision": "APPROVED",
+            "http_latency_ms": 23.707200001808815
+        },
+        {
+            "actual_class": 0,
+            "predicted_class": 0,
+            "amount": 50.03,
+            "risk_score": 0.012750552267498997,
+            "decision": "APPROVED",
+            "http_latency_ms": 27.275899992673658
+        },
+        {
+            "actual_class": 0,
+            "predicted_class": 0,
+            "amount": 65.0,
+            "risk_score": 0.15098583325796408,
+            "decision": "APPROVED",
+            "http_latency_ms": 22.245700005441904
+        },
+        {
+            "actual_class": 0,
+            "predicted_class": 0,
+            "amount": 93.6,
+            "risk_score": 0.005971228662484862,
+            "decision": "APPROVED",
+            "http_latency_ms": 24.827300003380515
+        },
+        {
+            "actual_class": 0,
+            "predicted_class": 0,
+            "amount": 26.95,
+            "risk_score": 0.07495606215785712,
+            "decision": "APPROVED",
+            "http_latency_ms": 22.675499989418313
+        },
+        {
+            "actual_class": 0,
+            "predicted_class": 0,
+            "amount": 109.0,
+            "risk_score": 0.017561742843435094,
+            "decision": "APPROVED",
+            "http_latency_ms": 33.77650000038557
+        },
+        {
+            "actual_class": 0,
+            "predicted_class": 0,
+            "amount": 20.0,
+            "risk_score": 0.09595092954025386,
+            "decision": "APPROVED",
+            "http_latency_ms": 19.66740000352729
+        },
+        {
+            "actual_class": 0,
+            "predicted_class": 0,
+            "amount": 0.89,
+            "risk_score": 0.0008936556664225091,
+            "decision": "APPROVED",
+            "http_latency_ms": 31.263400000170805
+        },
+        {
+            "actual_class": 0,
+            "predicted_class": 0,
+            "amount": 26.95,
+            "risk_score": 0.18607389694979537,
+            "decision": "APPROVED",
+            "http_latency_ms": 25.24660000926815
+        },
+        {
+            "actual_class": 0,
+            "predicted_class": 0,
+            "amount": 28.07,
+            "risk_score": 0.006665285136673086,
+            "decision": "APPROVED",
+            "http_latency_ms": 19.88960000744555
+        },
+        {
+            "actual_class": 0,
+            "predicted_class": 0,
+            "amount": 1.29,
+            "risk_score": 0.02172959191811913,
+            "decision": "APPROVED",
+            "http_latency_ms": 17.19749999756459
+        },
+        {
+            "actual_class": 0,
+            "predicted_class": 0,
+            "amount": 58.45,
+            "risk_score": 0.17399875414125984,
+            "decision": "APPROVED",
+            "http_latency_ms": 22.096000000601634
+        },
+        {
+            "actual_class": 0,
+            "predicted_class": 0,
+            "amount": 153.5,
+            "risk_score": 0.03399056660567668,
+            "decision": "APPROVED",
+            "http_latency_ms": 25.29770000546705
+        },
+        {
+            "actual_class": 0,
+            "predicted_class": 0,
+            "amount": 32.0,
+            "risk_score": 0.010441088807594307,
+            "decision": "APPROVED",
+            "http_latency_ms": 16.94290000887122
+        },
+        {
+            "actual_class": 0,
+            "predicted_class": 0,
+            "amount": 65.44,
+            "risk_score": 0.035667923105823396,
+            "decision": "APPROVED",
+            "http_latency_ms": 25.996299998951145
+        },
+        {
+            "actual_class": 0,
+            "predicted_class": 0,
+            "amount": 157.4,
+            "risk_score": 0.042378539904540095,
+            "decision": "APPROVED",
+            "http_latency_ms": 22.121199988760054
+        },
+        {
+            "actual_class": 0,
+            "predicted_class": 0,
+            "amount": 8.72,
+            "risk_score": 0.055878287196180695,
+            "decision": "APPROVED",
+            "http_latency_ms": 30.261899999459274
+        },
+        {
+            "actual_class": 0,
+            "predicted_class": 0,
+            "amount": 11.0,
+            "risk_score": 0.058598347066027935,
+            "decision": "APPROVED",
+            "http_latency_ms": 20.993199999793433
+        },
+        {
+            "actual_class": 0,
+            "predicted_class": 0,
+            "amount": 4.15,
+            "risk_score": 7.537320851593096e-05,
+            "decision": "APPROVED",
+            "http_latency_ms": 25.71180000086315
+        },
+        {
+            "actual_class": 0,
+            "predicted_class": 0,
+            "amount": 19.95,
+            "risk_score": 0.11697946886755897,
+            "decision": "APPROVED",
+            "http_latency_ms": 23.35289999609813
+        },
+        {
+            "actual_class": 0,
+            "predicted_class": 0,
+            "amount": 17.98,
+            "risk_score": 0.0212720368189515,
+            "decision": "APPROVED",
+            "http_latency_ms": 18.26470000378322
+        },
+        {
+            "actual_class": 1,
+            "predicted_class": 1,
+            "amount": 592.9,
+            "risk_score": 0.9999999606963912,
+            "decision": "BLOCKED",
+            "http_latency_ms": 23.584399998071603
+        },
+        {
+            "actual_class": 0,
+            "predicted_class": 0,
+            "amount": 118.0,
+            "risk_score": 0.07871529607164085,
+            "decision": "APPROVED",
+            "http_latency_ms": 27.07640000153333
+        },
+        {
+            "actual_class": 0,
+            "predicted_class": 0,
+            "amount": 174.0,
+            "risk_score": 0.001969633830258169,
+            "decision": "APPROVED",
+            "http_latency_ms": 22.066999998060055
+        },
+        {
+            "actual_class": 0,
+            "predicted_class": 0,
+            "amount": 6.24,
+            "risk_score": 0.01600586017847405,
+            "decision": "APPROVED",
+            "http_latency_ms": 21.42669999739155
+        },
+        {
+            "actual_class": 0,
+            "predicted_class": 1,
+            "amount": 3159.0,
+            "risk_score": 0.9841714136447846,
+            "decision": "BLOCKED",
+            "http_latency_ms": 16.240400000242516
+        },
+        {
+            "actual_class": 0,
+            "predicted_class": 0,
+            "amount": 47.09,
+            "risk_score": 0.024058380161790488,
+            "decision": "APPROVED",
+            "http_latency_ms": 17.751499995938502
+        },
+        {
+            "actual_class": 0,
+            "predicted_class": 0,
+            "amount": 39.95,
+            "risk_score": 0.16127525378953164,
+            "decision": "APPROVED",
+            "http_latency_ms": 21.699000004446134
+        }
+    ]
+}

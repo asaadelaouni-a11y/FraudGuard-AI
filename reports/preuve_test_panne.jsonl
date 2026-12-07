@@ -1,0 +1,2 @@
+{"timestamp":"2026-12-07T20:00:21.062Z","status":"INCIDENT","reason":"HEALTH_REQUEST_FAILED","health_http_ms":null,"budget_http_ms":null,"alerts_today":null,"remaining_alerts":null}
+{"timestamp":"2026-12-07T20:00:21.314Z","status":"INCIDENT","reason":"FASTAPI_UNAVAILABLE","health_http_ms":null,"budget_http_ms":null,"alerts_today":null,"remaining_alerts":null}

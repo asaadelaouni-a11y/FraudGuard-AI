@@ -106,3 +106,52 @@ stages:
       hash: md5
       md5: 8c08b0ecde529b22a4297b0ad27e4d25
       size: 940
+  selection:
+    cmd: python src/selectionner.py
+    deps:
+    - path: data/processed/validation.csv
+      hash: md5
+      md5: b076601e2139bfd6dce23440b8c92a81
+      size: 30291484
+    - path: models/automl
+      hash: md5
+      md5: 14a1d3ceb1a016b85c5e896290cbda00.dir
+      size: 47497
+      nfiles: 1
+    - path: models/baselines
+      hash: md5
+      md5: a1e258ee2b065e0c2708c0bd78a45d5a.dir
+      size: 3889034
+      nfiles: 2
+    - path: src/selectionner.py
+      hash: md5
+      md5: ffed3e8bb304d93f1ade13fc3cb89ded
+      size: 5945
+    params:
+      params.yaml:
+        business:
+          daily_alert_budget: 500
+          expected_daily_transactions: 140000
+          max_latency_ms: 100
+    outs:
+    - path: models/candidate
+      hash: md5
+      md5: c5ed2c9a4ade6e669cad4e5b48abfdf1.dir
+      size: 3885
+      nfiles: 2
+    - path: reports/comparaison_latence.png
+      hash: md5
+      md5: 1460bb8b8fedc8bb8259c4c42eb41815
+      size: 52608
+    - path: reports/comparaison_modeles.png
+      hash: md5
+      md5: 2b2734348b154f8c9d45459a86e10ae3
+      size: 51652
+    - path: reports/model_comparison.csv
+      hash: md5
+      md5: 8f1e4ba92382a882f69fb3fbf0f79fce
+      size: 935
+    - path: reports/model_comparison.json
+      hash: md5
+      md5: 36e3e88d9db15c8d3a32d522cd8a0d24
+      size: 1978

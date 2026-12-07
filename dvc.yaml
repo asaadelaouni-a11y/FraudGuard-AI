@@ -45,3 +45,24 @@ stages:
     metrics:
       - reports/automl_metrics.json:
           cache: false
+
+  selection:
+    cmd: python src/selectionner.py
+    deps:
+      - src/selectionner.py
+      - data/processed/validation.csv
+      - models/baselines
+      - models/automl
+    params:
+      - business
+    outs:
+      - models/candidate
+      - reports/model_comparison.csv:
+          cache: false
+      - reports/comparaison_modeles.png:
+          cache: false
+      - reports/comparaison_latence.png:
+          cache: false
+    metrics:
+      - reports/model_comparison.json:
+          cache: false

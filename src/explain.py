@@ -1,0 +1,270 @@
+from pathlib import Path
+import json
+import joblib
+import mlflow
+import shap
+import numpy as np
+import pandas as pd
+
+import matplotlib
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt
+
+from lime.lime_tabular import LimeTabularExplainer
+
+ROOT = Path(__file__).resolve().parents[1]
+REPORTS = ROOT / "reports"
+
+mlflow.set_tracking_uri("http://127.0.0.1:5000")
+mlflow.set_experiment("FraudGuard-XAI")
+
+model = joblib.load(
+    ROOT / "models/candidate/model.pkl"
+)
+
+with open(ROOT / "models/candidate/metadata.json") as f:
+    metadata = json.load(f)
+
+features = metadata["features"]
+threshold = float(metadata["threshold"])
+
+train = pd.read_csv(
+    ROOT / "data/processed/train.csv"
+)
+
+val = pd.read_csv(
+    ROOT / "data/processed/validation.csv"
+)
+
+X_train = train[features]
+X_val = val[features]
+
+# Select a correctly detected fraud from validation
+scores = model.predict_proba(X_val)[:, 1]
+
+detected = np.flatnonzero(
+    (val["Class"].to_numpy() == 1)
+    & (scores >= threshold)
+)
+
+if len(detected) == 0:
+    raise RuntimeError("No detected fraud found")
+
+idx = int(detected[0])
+transaction = X_val.iloc[[idx]]
+score = float(scores[idx])
+
+print("Selected transaction:", idx)
+print("Actual class: Fraud")
+print("Risk score:", score)
+print("Threshold:", threshold)
+
+# Logistic regression pipeline
+scaler = model.named_steps["scaler"]
+classifier = model.named_steps["classifier"]
+
+background = X_train.sample(
+    n=500, random_state=42
+)
+
+sample = X_val.sample(
+    n=2000, random_state=42
+)
+
+background_scaled = scaler.transform(background)
+
+explainer = shap.LinearExplainer(
+    classifier,
+    shap.maskers.Independent(
+        background_scaled,
+        max_samples=500
+    ),
+    feature_names=features
+)
+
+global_values = explainer(
+    scaler.transform(sample)
+)
+
+global_values.data = sample.to_numpy()
+
+# SHAP global importance
+shap.plots.bar(
+    global_values,
+    max_display=15,
+    show=False
+)
+
+plt.title("FraudGuard AI - SHAP Global")
+plt.tight_layout()
+plt.savefig(
+    REPORTS / "shap_global.png",
+    dpi=200,
+    bbox_inches="tight"
+)
+plt.close("all")
+
+# SHAP beeswarm
+shap.plots.beeswarm(
+    global_values,
+    max_display=15,
+    show=False
+)
+
+plt.title("FraudGuard AI - SHAP Beeswarm")
+plt.tight_layout()
+plt.savefig(
+    REPORTS / "shap_beeswarm.png",
+    dpi=200,
+    bbox_inches="tight"
+)
+plt.close("all")
+
+# SHAP local explanation
+local = explainer(
+    scaler.transform(transaction)
+)
+
+local.data = transaction.to_numpy()
+
+# Verify explanation consistency
+np.testing.assert_allclose(
+    local.base_values + local.values.sum(axis=1),
+    model.decision_function(transaction),
+    rtol=1e-5,
+    atol=1e-5
+)
+
+shap.plots.waterfall(
+    local[0],
+    max_display=12,
+    show=False
+)
+
+plt.title("FraudGuard AI - SHAP Local")
+plt.tight_layout()
+plt.savefig(
+    REPORTS / "shap_local.png",
+    dpi=200,
+    bbox_inches="tight"
+)
+plt.close("all")
+
+# Global feature importance
+importance = pd.DataFrame({
+    "feature": features,
+    "importance": np.abs(
+        global_values.values
+    ).mean(axis=0)
+}).sort_values(
+    "importance",
+    ascending=False
+)
+
+importance.to_csv(
+    REPORTS / "shap_importance.csv",
+    index=False
+)
+
+# LIME explanation
+lime_explainer = LimeTabularExplainer(
+    training_data=X_train.sample(
+        n=10000,
+        random_state=42
+    ).to_numpy(),
+    feature_names=features,
+    class_names=["Normal", "Fraud"],
+    mode="classification",
+    random_state=42
+)
+
+def predict_proba(values):
+    frame = pd.DataFrame(
+        values,
+        columns=features
+    )
+    return model.predict_proba(frame)
+
+lime_result = lime_explainer.explain_instance(
+    transaction.iloc[0].to_numpy(),
+    predict_proba,
+    labels=(1,),
+    num_features=10,
+    num_samples=5000
+)
+
+fig = lime_result.as_pyplot_figure(label=1)
+fig.tight_layout()
+fig.savefig(
+    REPORTS / "lime_local.png",
+    dpi=200,
+    bbox_inches="tight"
+)
+plt.close(fig)
+
+lime_result.save_to_file(
+    str(REPORTS / "lime_explanation.html")
+)
+
+local_contributions = sorted(
+    zip(features, local.values[0]),
+    key=lambda pair: abs(pair[1]),
+    reverse=True
+)
+
+result = {
+    "model": metadata["selected_model"],
+    "validation_row": idx,
+    "real_class": 1,
+    "predicted_class": 1,
+    "risk_score": score,
+    "threshold": threshold,
+    "shap_output_unit": "log_odds",
+    "shap_top_features": [
+        {
+            "feature": name,
+            "contribution": float(value)
+        }
+        for name, value in local_contributions[:10]
+    ],
+    "lime_explanation": lime_result.as_list(label=1),
+    "lime_local_fidelity_r2": float(lime_result.score)
+}
+
+with open(REPORTS / "xai_results.json", "w") as f:
+    json.dump(result, f, indent=4)
+
+with mlflow.start_run(run_name="SHAP-LIME"):
+
+    mlflow.log_param(
+        "model",
+        metadata["selected_model"]
+    )
+
+    mlflow.log_metric("risk_score", score)
+    mlflow.log_metric(
+        "lime_local_fidelity_r2",
+        float(lime_result.score)
+    )
+
+    for name in [
+        "shap_global.png",
+        "shap_beeswarm.png",
+        "shap_local.png",
+        "shap_importance.csv",
+        "lime_local.png",
+        "lime_explanation.html",
+        "xai_results.json"
+    ]:
+        mlflow.log_artifact(
+            str(REPORTS / name),
+            artifact_path="xai"
+        )
+
+print("\n===== TOP 10 FEATURES =====")
+print(importance.head(10).to_string(index=False))
+
+print("\n===== XAI RESULTS =====")
+print(json.dumps(result, indent=4))
+
+print("\nSHAP and LIME completed successfully.")

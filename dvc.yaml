@@ -83,3 +83,26 @@ stages:
     metrics:
       - reports/test_metrics.json:
           cache: false
+
+  xai:
+    cmd: python src/explain.py
+    deps:
+      - src/explain.py
+      - models/candidate
+      - data/processed/train.csv
+      - data/processed/validation.csv
+    outs:
+      - reports/shap_global.png:
+          cache: false
+      - reports/shap_beeswarm.png:
+          cache: false
+      - reports/shap_local.png:
+          cache: false
+      - reports/shap_importance.csv:
+          cache: false
+      - reports/lime_local.png:
+          cache: false
+      - reports/lime_explanation.html:
+          cache: false
+      - reports/xai_results.json:
+          cache: false

@@ -188,3 +188,52 @@ stages:
       hash: md5
       md5: f46c1b230a297c1ac681ee68e5414c7a
       size: 60653
+  xai:
+    cmd: python src/explain.py
+    deps:
+    - path: data/processed/train.csv
+      hash: md5
+      md5: 6839107fd1b75011f6affad01347d9a1
+      size: 90656342
+    - path: data/processed/validation.csv
+      hash: md5
+      md5: b076601e2139bfd6dce23440b8c92a81
+      size: 30291484
+    - path: models/candidate
+      hash: md5
+      md5: c5ed2c9a4ade6e669cad4e5b48abfdf1.dir
+      size: 3885
+      nfiles: 2
+    - path: src/explain.py
+      hash: md5
+      md5: f8b85cc078da99667c3a7c774868d1ea
+      size: 5487
+    outs:
+    - path: reports/lime_explanation.html
+      hash: md5
+      md5: 276232138c34a8e0bc1ec499a1c19da1
+      size: 1269253
+    - path: reports/lime_local.png
+      hash: md5
+      md5: c1a049f9e8a0b1c7c72d6dc3fd17b541
+      size: 50851
+    - path: reports/shap_beeswarm.png
+      hash: md5
+      md5: fbbdfe6e2952566625c85bacdc3bc046
+      size: 153150
+    - path: reports/shap_global.png
+      hash: md5
+      md5: 79223e81335846285b6f99485056bf4d
+      size: 98786
+    - path: reports/shap_importance.csv
+      hash: md5
+      md5: 107b246511df921967035681e6426581
+      size: 727
+    - path: reports/shap_local.png
+      hash: md5
+      md5: 5c3a113842881ecfe66137514a02dcc8
+      size: 114823
+    - path: reports/xai_results.json
+      hash: md5
+      md5: ed2df0a6e4da564052d3ed274db6d6d1
+      size: 2212

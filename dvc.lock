@@ -35,3 +35,39 @@ stages:
       hash: md5
       md5: e0bf1401b814fa1c6488d990bb01fcb2
       size: 464
+  entrainement:
+    cmd: python src/entrainer.py
+    deps:
+    - path: data/processed/train.csv
+      hash: md5
+      md5: 6839107fd1b75011f6affad01347d9a1
+      size: 90656342
+    - path: data/processed/validation.csv
+      hash: md5
+      md5: b076601e2139bfd6dce23440b8c92a81
+      size: 30291484
+    - path: src/entrainer.py
+      hash: md5
+      md5: f4646b1ca0eadb33dc6ad2822c361b5d
+      size: 4007
+    params:
+      params.yaml:
+        business:
+          daily_alert_budget: 500
+          expected_daily_transactions: 140000
+          max_latency_ms: 100
+        project.random_state: 42
+        training:
+          n_estimators: 200
+          max_depth: 12
+          class_weight: balanced_subsample
+    outs:
+    - path: models/baselines
+      hash: md5
+      md5: a1e258ee2b065e0c2708c0bd78a45d5a.dir
+      size: 3889034
+      nfiles: 2
+    - path: reports/baseline_metrics.json
+      hash: md5
+      md5: e07a3f355e812eb536ba495d9217cf05
+      size: 988

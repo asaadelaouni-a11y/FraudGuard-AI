@@ -1,4 +1,5 @@
 from pathlib import Path
+from api import database as db
 from datetime import datetime, timezone
 from api.alert_budget import AlertBudget
 from redis.exceptions import RedisError
@@ -55,6 +56,7 @@ model = mlflow.sklearn.load_model(MODEL_URI)
 print("Model loaded successfully")
 
 app = FastAPI(
+    lifespan=db.lifespan,
     title="FraudGuard AI API",
     description="Real-time credit card fraud detection demo",
     version="1.0.0"
@@ -150,7 +152,17 @@ def budget_info():
 
 @app.get("/health")
 def health():
+
+    try:
+        db.ping()
+    except db.DB_ERRORS:
+        raise HTTPException(
+            status_code=503,
+            detail="PostgreSQL unavailable"
+        )
+
     return {
+        "database": "connected",
         "status": "healthy",
         "model_loaded": True,
         "version": MODEL_VERSION
@@ -218,6 +230,29 @@ def predict(transaction: Transaction):
     else:
         decision = "HOLD_BUDGET_EXHAUSTED"
 
+    decision_latency = (perf_counter() - start) * 1000
+
+    try:
+        db.save_transaction(
+            request_id=request_id,
+            features=transaction.features,
+            risk_score=score,
+            threshold=THRESHOLD,
+            predicted_class=int(suspicious),
+            decision=decision,
+            alert_created=alert_created,
+            model_version=MODEL_VERSION,
+            latency_ms=decision_latency
+        )
+
+    except db.DB_ERRORS:
+        logger.exception("Database write failed")
+
+        raise HTTPException(
+            status_code=503,
+            detail="Transaction storage unavailable"
+        )
+
     latency = (perf_counter() - start) * 1000
 
     logger.info(
@@ -239,3 +274,41 @@ def predict(transaction: Transaction):
         "remaining_alerts": DAILY_BUDGET - alerts_today,
         "latency_ms": round(latency, 4)
     }
+
+
+@app.get(
+    "/v1/transactions",
+    dependencies=[Depends(verify_key)]
+)
+def transaction_history(limit: int = 50):
+
+    if not 1 <= limit <= 500:
+        raise HTTPException(
+            status_code=422,
+            detail="Limit must be between 1 and 500"
+        )
+
+    try:
+        return db.get_transactions(limit)
+
+    except db.DB_ERRORS:
+        raise HTTPException(
+            status_code=503,
+            detail="Database unavailable"
+        )
+
+
+@app.get(
+    "/v1/statistics",
+    dependencies=[Depends(verify_key)]
+)
+def statistics():
+
+    try:
+        return db.get_statistics()
+
+    except db.DB_ERRORS:
+        raise HTTPException(
+            status_code=503,
+            detail="Database unavailable"
+        )

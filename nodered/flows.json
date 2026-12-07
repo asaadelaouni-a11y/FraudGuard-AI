@@ -1,0 +1,223 @@
+[
+  {
+    "id": "f7a6000000000001",
+    "type": "tab",
+    "label": "FraudGuard Monitoring",
+    "disabled": false,
+    "info": "Poll health and Redis budget every 30 seconds. Logs contain no API keys or transaction data."
+  },
+  {
+    "id": "f7a6000000000002",
+    "type": "inject",
+    "z": "f7a6000000000001",
+    "name": "Toutes les 30 s",
+    "x": 130,
+    "y": 100,
+    "wires": [
+      [
+        "f7a6000000000003"
+      ]
+    ],
+    "props": [
+      {
+        "p": "payload"
+      },
+      {
+        "p": "topic",
+        "vt": "str"
+      }
+    ],
+    "repeat": "30",
+    "crontab": "",
+    "once": true,
+    "onceDelay": 1,
+    "topic": "",
+    "payload": "",
+    "payloadType": "date"
+  },
+  {
+    "id": "f7a6000000000003",
+    "type": "function",
+    "z": "f7a6000000000001",
+    "name": "Initialiser le controle",
+    "x": 360,
+    "y": 100,
+    "wires": [
+      [
+        "f7a6000000000004"
+      ]
+    ],
+    "func": "msg.startedAt = Date.now();\nmsg.check = \"health\";\nmsg.requestTimeout = 3000;\nmsg.headers = {};\nreturn msg;",
+    "outputs": 1,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": []
+  },
+  {
+    "id": "f7a6000000000004",
+    "type": "http request",
+    "z": "f7a6000000000001",
+    "name": "GET /health",
+    "x": 580,
+    "y": 100,
+    "wires": [
+      [
+        "f7a6000000000005"
+      ]
+    ],
+    "method": "GET",
+    "ret": "obj",
+    "paytoqs": "ignore",
+    "url": "http://127.0.0.1:8000/health",
+    "tls": "",
+    "persist": false,
+    "proxy": "",
+    "insecureHTTPParser": false,
+    "authType": "",
+    "senderr": false,
+    "headers": []
+  },
+  {
+    "id": "f7a6000000000005",
+    "type": "function",
+    "z": "f7a6000000000001",
+    "name": "Verifier API / ajouter cle",
+    "x": 820,
+    "y": 100,
+    "wires": [
+      [
+        "f7a6000000000006"
+      ],
+      [
+        "f7a6000000000007"
+      ]
+    ],
+    "func": "if (msg.statusCode !== 200 || !msg.payload || msg.payload.model_loaded !== true || msg.payload.status !== \"healthy\") {\n    msg.problem = \"FASTAPI_UNAVAILABLE\";\n    return [null, msg];\n}\nmsg.health_ms = Date.now() - msg.startedAt;\nconst key = env.get(\"FRAUDGUARD_API_KEY\");\nif (!key) {\n    msg.problem = \"MONITOR_KEY_MISSING\";\n    return [null, msg];\n}\nmsg.check = \"budget\";\nmsg.budgetStart = Date.now();\nmsg.headers = {\"X-API-Key\": key};\nmsg.requestTimeout = 3000;\nmsg.payload = \"\";\nreturn [msg, null];",
+    "outputs": 2,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": []
+  },
+  {
+    "id": "f7a6000000000006",
+    "type": "http request",
+    "z": "f7a6000000000001",
+    "name": "GET /v1/budget",
+    "x": 1070,
+    "y": 100,
+    "wires": [
+      [
+        "f7a6000000000007"
+      ]
+    ],
+    "method": "GET",
+    "ret": "obj",
+    "paytoqs": "ignore",
+    "url": "http://127.0.0.1:8000/v1/budget",
+    "tls": "",
+    "persist": false,
+    "proxy": "",
+    "insecureHTTPParser": false,
+    "authType": "",
+    "senderr": false,
+    "headers": []
+  },
+  {
+    "id": "f7a6000000000008",
+    "type": "catch",
+    "z": "f7a6000000000001",
+    "name": "Erreurs HTTP",
+    "x": 580,
+    "y": 220,
+    "wires": [
+      [
+        "f7a6000000000007"
+      ]
+    ],
+    "scope": [
+      "f7a6000000000004",
+      "f7a6000000000006"
+    ],
+    "uncaught": false
+  },
+  {
+    "id": "f7a6000000000007",
+    "type": "function",
+    "z": "f7a6000000000001",
+    "name": "Diagnostic et journal",
+    "x": 850,
+    "y": 260,
+    "wires": [
+      [
+        "f7a6000000000009"
+      ],
+      [
+        "f7a600000000000a"
+      ]
+    ],
+    "func": "const p = msg.payload || {};\nlet problem = msg.problem || null;\nif (!problem && msg.error) problem = msg.check === \"budget\" ? \"BUDGET_REQUEST_FAILED\" : \"HEALTH_REQUEST_FAILED\";\nif (!problem && (msg.statusCode !== 200 || !Number.isInteger(p.daily_budget) || !Number.isInteger(p.alerts_today) || !Number.isInteger(p.remaining_alerts))) problem = \"BUDGET_UNAVAILABLE\";\nif (!problem && (p.daily_budget <= 0 || p.alerts_today < 0 || p.alerts_today > p.daily_budget || p.remaining_alerts !== p.daily_budget - p.alerts_today)) problem = \"BUDGET_INCONSISTENT\";\nconst exhausted = !problem && p.remaining_alerts === 0;\nconst result = {\n    timestamp: new Date().toISOString(),\n    status: problem ? \"INCIDENT\" : (exhausted ? \"BUDGET_EXHAUSTED\" : \"HEALTHY\"),\n    reason: problem || (exhausted ? \"NO_ALERTS_REMAINING\" : null),\n    health_http_ms: Number.isFinite(msg.health_ms) ? msg.health_ms : null,\n    budget_http_ms: Number.isFinite(msg.budgetStart) ? Date.now() - msg.budgetStart : null,\n    alerts_today: !problem ? p.alerts_today : null,\n    remaining_alerts: !problem ? p.remaining_alerts : null\n};\nnode.status({fill:problem ? \"red\" : (exhausted ? \"yellow\" : \"green\"),shape:\"dot\",text:result.status});\nconst out = {payload:result};\nconst root = env.get(\"FRAUDGUARD_ROOT\");\nconst log = (problem || exhausted) && root ? {payload:JSON.stringify(result),filename:root + \"/reports/monitoring_alerts.jsonl\"} : null;\nreturn [out, log];",
+    "outputs": 2,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": []
+  },
+  {
+    "id": "f7a6000000000009",
+    "type": "debug",
+    "z": "f7a6000000000001",
+    "name": "Etat du systeme",
+    "x": 1120,
+    "y": 240,
+    "wires": [],
+    "active": true,
+    "tosidebar": true,
+    "console": false,
+    "tostatus": false,
+    "complete": "payload",
+    "targetType": "msg",
+    "statusVal": "",
+    "statusType": "auto"
+  },
+  {
+    "id": "f7a600000000000a",
+    "type": "file",
+    "z": "f7a6000000000001",
+    "name": "Journal des incidents",
+    "x": 1110,
+    "y": 320,
+    "wires": [
+      [
+        "f7a600000000000b"
+      ]
+    ],
+    "filename": "filename",
+    "filenameType": "msg",
+    "appendNewline": true,
+    "createDir": true,
+    "overwriteFile": "false",
+    "encoding": "utf8"
+  },
+  {
+    "id": "f7a600000000000b",
+    "type": "debug",
+    "z": "f7a6000000000001",
+    "name": "Incident sauvegarde",
+    "x": 1340,
+    "y": 320,
+    "wires": [],
+    "active": true,
+    "tosidebar": true,
+    "console": false,
+    "tostatus": false,
+    "complete": "payload",
+    "targetType": "msg",
+    "statusVal": "",
+    "statusType": "auto"
+  }
+]

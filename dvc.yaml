@@ -1,0 +1,15 @@
+stages:
+  preparation:
+    cmd: python src/preparer.py
+    deps:
+      - src/preparer.py
+      - data/raw/creditcard.csv
+    params:
+      - preparation
+    outs:
+      - data/processed/train.csv
+      - data/processed/validation.csv
+      - data/processed/test.csv
+    metrics:
+      - reports/data_summary.json:
+          cache: false

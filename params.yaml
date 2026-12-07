@@ -1,0 +1,23 @@
+project:
+  name: FraudGuard-AI
+  random_state: 42
+
+preparation:
+  train_size: 0.60
+  validation_size: 0.20
+  test_size: 0.20
+  target: Class
+
+training:
+  n_estimators: 200
+  max_depth: 12
+  class_weight: balanced_subsample
+
+automl:
+  time_budget: 300
+  metric: ap
+
+business:
+  daily_alert_budget: 500
+  expected_daily_transactions: 140000
+  max_latency_ms: 100

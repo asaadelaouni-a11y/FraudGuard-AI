@@ -1,0 +1,37 @@
+schema: '2.0'
+stages:
+  preparation:
+    cmd: python src/preparer.py
+    deps:
+    - path: data/raw/creditcard.csv
+      hash: md5
+      md5: e90efcb83d69faf99fcab8b0255024de
+      size: 150828752
+    - path: src/preparer.py
+      hash: md5
+      md5: f21c9a543a905452af9825676aae65ee
+      size: 2110
+    params:
+      params.yaml:
+        preparation:
+          train_size: 0.6
+          validation_size: 0.2
+          test_size: 0.2
+          target: Class
+    outs:
+    - path: data/processed/test.csv
+      hash: md5
+      md5: ea2733bbd51fed5ca61026eb55e36046
+      size: 30307609
+    - path: data/processed/train.csv
+      hash: md5
+      md5: 6839107fd1b75011f6affad01347d9a1
+      size: 90656342
+    - path: data/processed/validation.csv
+      hash: md5
+      md5: b076601e2139bfd6dce23440b8c92a81
+      size: 30291484
+    - path: reports/data_summary.json
+      hash: md5
+      md5: e0bf1401b814fa1c6488d990bb01fcb2
+      size: 464

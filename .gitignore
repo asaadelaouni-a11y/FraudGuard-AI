@@ -1,0 +1,9 @@
+.venv/
+__pycache__/
+*.pyc
+.env
+mlflow.db
+mlartifacts/
+.ipynb_checkpoints/
+node_modules/
+.expo/

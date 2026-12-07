@@ -155,3 +155,36 @@ stages:
       hash: md5
       md5: 36e3e88d9db15c8d3a32d522cd8a0d24
       size: 1978
+  evaluation_finale:
+    cmd: python src/evaluer.py
+    deps:
+    - path: data/processed/test.csv
+      hash: md5
+      md5: ea2733bbd51fed5ca61026eb55e36046
+      size: 30307609
+    - path: models/candidate
+      hash: md5
+      md5: c5ed2c9a4ade6e669cad4e5b48abfdf1.dir
+      size: 3885
+      nfiles: 2
+    - path: src/evaluer.py
+      hash: md5
+      md5: dc8de4de496e683e4c45ef2a3a94e524
+      size: 3966
+    outs:
+    - path: reports/test_confusion_matrix.png
+      hash: md5
+      md5: 8e9b1351329b4c25935458ed6574b6e0
+      size: 41941
+    - path: reports/test_metrics.json
+      hash: md5
+      md5: 1915d18bc5abe757754b4d1d19bec5c5
+      size: 459
+    - path: reports/test_precision_recall.png
+      hash: md5
+      md5: b53bce8b3fc9d2fdc26f810eeb5cdb99
+      size: 57895
+    - path: reports/test_roc_curve.png
+      hash: md5
+      md5: f46c1b230a297c1ac681ee68e5414c7a
+      size: 60653

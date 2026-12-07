@@ -66,3 +66,20 @@ stages:
     metrics:
       - reports/model_comparison.json:
           cache: false
+
+  evaluation_finale:
+    cmd: python src/evaluer.py
+    deps:
+      - src/evaluer.py
+      - models/candidate
+      - data/processed/test.csv
+    outs:
+      - reports/test_confusion_matrix.png:
+          cache: false
+      - reports/test_precision_recall.png:
+          cache: false
+      - reports/test_roc_curve.png:
+          cache: false
+    metrics:
+      - reports/test_metrics.json:
+          cache: false

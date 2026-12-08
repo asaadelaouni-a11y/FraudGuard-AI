@@ -19,3 +19,5 @@ reports/fairlearn_input.csv
 *.sqlite3-journal
 *.sqlite3-wal
 *.sqlite3-shm
+mobile/.claude/
+reports/monitoring_alerts.jsonl

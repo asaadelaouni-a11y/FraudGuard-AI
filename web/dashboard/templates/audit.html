@@ -1,0 +1,21 @@
+{% load static %}
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>FraudGuard AI | Audit IA</title><link rel="stylesheet" href="{% static 'style.css' %}"></head>
+<body><div class="shell"><aside>
+<div class="brand"><span class="logo">FG</span> FraudGuard AI</div>
+<p class="eyebrow">ESPACE ANALYSTE</p>
+<nav><a href="{% url 'dashboard' %}">Vue d'ensemble</a><a href="{% url 'dashboard' %}#transactions">Transactions</a><a href="{% url 'dashboard' %}#model">Modèle IA</a><a href="{% url 'audit' %}" aria-current="page">Audit IA</a></nav>
+<div class="aside-bottom"><span class="muted">Connecté : {{ request.user.username }}</span><form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="secondary">Déconnexion</button></form><p class="tiny muted">Prototype académique<br>Transactions simulées</p></div></aside>
+<main><header><div><p class="eyebrow">GOUVERNANCE / VALIDATION</p><h1>Audit IA</h1><p class="muted">Rapports expérimentaux et audit de performance par groupe.</p></div><a class="pill" href="{% url 'audit' %}">Actualiser</a></header>
+{% if unavailable %}
+<p class="notice" role="alert">Service d'audit indisponible. Vérifiez Flask et ses rapports, puis actualisez cette page.</p>
+{% else %}
+<section class="kpis">
+<article><p>Modèle actif déclaré</p><strong style="font-size:22px">{{ active_model }}</strong><small>Version {{ active_version }}</small></article>
+<article><p>Validation</p><strong>{{ validation_count }}</strong><small>Transactions historiques</small></article>
+<article><p>Recall global</p><strong class="green">{{ recall }}</strong><small>Modèle audité : Logistic Regression v1</small></article>
+<article><p>Écart maximal de recall</p><strong class="amber" style="font-size:25px">{{ recall_gap }}</strong><small>Entre groupes de montants</small></article>
+</section>
+<section class="panel"><p class="eyebrow">H2O / INTERPRETML</p><h2>Comparaison des candidats expérimentaux</h2><div class="table-wrap"><table><thead><tr><th>Modèle</th><th>Average Precision</th><th>Recall</th><th>Precision</th><th>Alertes</th></tr></thead><tbody>{% for row in model_rows %}<tr><td>{{ row.name }}</td><td>{{ row.ap }}</td><td>{{ row.recall }}</td><td>{{ row.precision }}</td><td>{{ row.alerts }}</td></tr>{% endfor %}</tbody></table></div><p class="muted tiny">Ces candidats ne remplacent pas le modèle de prédiction actif. Les résultats proviennent du jeu de validation, non des transactions en direct.</p></section>
+<section class="panel"><p class="eyebrow">FAIRLEARN / GROUPES DE MONTANTS</p><h2>Audit des performances</h2><div class="table-wrap"><table><thead><tr><th>Groupe</th><th>Transactions</th><th>Fraudes</th><th>Recall</th><th>Faux positifs</th><th>Taux d'alertes</th></tr></thead><tbody>{% for row in groups %}<tr><td>{{ row.label }}</td><td>{{ row.count }}</td><td>{{ row.frauds }}</td><td>{{ row.recall }}</td><td>{{ row.fpr }}</td><td>{{ row.alerts }}</td></tr>{% endfor %}</tbody></table></div><p class="muted">Limites : aucun attribut démographique disponible ; faibles effectifs de fraudes dans les groupes. Cet audit ne démontre pas l'équité démographique.</p></section>
+{% endif %}<footer>FraudGuard AI • Django / Flask • Audit historique en lecture seule</footer></main></div></body></html>

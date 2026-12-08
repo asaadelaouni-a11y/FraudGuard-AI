@@ -1,0 +1,3 @@
+# FraudGuard AI - Dashboard Django
+
+Local prototype: run from the root of FraudGuard-AI with the existing virtual environment. FastAPI must be running on 127.0.0.1:8000; API_KEY and DJANGO_SECRET_KEY must exist in root .env. Install requirements-web.txt, run manage.py migrate, createsuperuser, then runserver 127.0.0.1:8088 --insecure (local static files only). Django authentication uses a separate local SQLite DB; transaction data remains in PostgreSQL via FastAPI. No API key is sent to the browser. The dashboard is read-only. This is not a production deployment. HTTPS, stronger access control, mobile integration, and per-transaction XAI are not implemented here.

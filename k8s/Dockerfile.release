@@ -1,0 +1,3 @@
+FROM fraudguard-core:local
+ENV FRAUDGUARD_RELEASE=2.0
+LABEL org.opencontainers.image.version="2.0"

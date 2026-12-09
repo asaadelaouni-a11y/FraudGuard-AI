@@ -1,0 +1,48 @@
+{% load static %}
+<!doctype html>
+<html lang="fr">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#F5F7FB">
+    <title>{% block title %}FraudGuard-AI{% endblock %}</title>
+    <link rel="stylesheet" href="{% static 'style.css' %}">
+    {% block scripts %}{% endblock %}
+</head>
+<body>
+<a class="skip" href="#main-content">Aller au contenu</a>
+<div class="shell">
+    <aside class="sidebar">
+        <a class="brand" href="{% url 'dashboard' %}">
+            <span class="brand-mark">{% include "icon.html" with name="shield" %}</span>
+            <span>FraudGuard<span class="brand-accent">-AI</span><small>Centre de surveillance</small></span>
+        </a>
+        <nav aria-label="Navigation principale">
+            <a href="{% url 'dashboard' %}#overview" data-page="overview">{% include "icon.html" with name="grid" %}Vue d’ensemble</a>
+            <a href="{% url 'dashboard' %}#transactions" data-page="transactions">{% include "icon.html" with name="list" %}Historique</a>
+            <a href="{% url 'dashboard' %}#alerts" data-page="alerts">{% include "icon.html" with name="bell" %}Alertes</a>
+            <a href="{% url 'dashboard' %}#model" data-page="model">{% include "icon.html" with name="chart" %}Analytique</a>
+            <a href="{% url 'audit' %}" {% if request.resolver_match.url_name == "audit" %}aria-current="page"{% endif %}>{% include "icon.html" with name="scan" %}Audit IA</a>
+        </nav>
+        <div class="account">
+            <span class="avatar" aria-hidden="true">{{ request.user.username|slice:":1"|upper }}</span>
+            <div class="account-name"><strong title="{{ request.user.username }}">{{ request.user.username }}</strong><small>Espace analyste</small></div>
+            <form method="post" action="{% url 'logout' %}">
+                {% csrf_token %}
+                <button class="icon-button" aria-label="Déconnexion" title="Déconnexion">{% include "icon.html" with name="logout" %}</button>
+            </form>
+        </div>
+    </aside>
+    <div class="workspace">
+        <div class="topbar">
+            <div class="breadcrumb"><span>Espace analyste</span>{% include "icon.html" with name="chevron" %}<strong id="breadcrumb-page">{% block crumb %}{% endblock %}</strong></div>
+            {% block topbar %}{% endblock %}
+        </div>
+        <main id="main-content" tabindex="-1">
+            {% block content %}{% endblock %}
+            <footer>{% block footer %}FraudGuard-AI · Transactions simulées · Actualisation toutes les 5 s{% endblock %}</footer>
+        </main>
+    </div>
+</div>
+</body>
+</html>

@@ -1,57 +1,119 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, Pressable, RefreshControl, ScrollView, StatusBar, StyleSheet, Text, TextInput, View, KeyboardAvoidingView, Platform } from 'react-native';
-import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
+import React, { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
+import type { PropsWithChildren } from 'react';
+import { ApiError, api } from './ui/data';
+import type { Audit, Dashboard, Session } from './ui/data';
 
-// Local development only. Use HTTPS and production authentication for deployment.
-const BASE = 'http://127.0.0.1:8088/mobile/api';
-const C = { bg:'#0b1220', panel:'#142136', edge:'#263950', ink:'#f1f5f9', muted:'#a6b9ce', cyan:'#43d3eb', green:'#59e2ac', red:'#ff7b89', amber:'#ffd17b' };
-type Stats = {total_transactions:number; approved:number; blocked:number; held:number; total_amount:number; average_decision_latency_ms:number};
-type Budget = {daily_budget:number; alerts_today:number; remaining_alerts:number};
-type Tx = {request_id:string; created_at:string; amount:number; risk_score:number; decision:string; alert_created:boolean; decision_latency_ms:number};
-type Dashboard = {health?:{status:string; database:string; version:string}; statistics?:Stats; budget?:Budget; transactions?:Tx[]; model?:{algorithm:string; version:string; threshold:number}};
-type AuditMetrics = {average_precision:number; recall:number; precision:number; alerts:number};
-type Group = {count:number; fraud_count:number; recall:number; false_positive_rate:number; alert_rate:number};
-type Audit = {active_model:string; active_model_version:string; model_audit:{h2o:{metrics:AuditMetrics}; interpretml:AuditMetrics; fairlearn:{overall:Group; by_group:Record<string,Group>; group_disparities:{recall:number}; demographic_fairness_verified:boolean}}};
-type Session = {token:string; username:string; expires_in:number};
-type Tab = 'Accueil'|'Historique'|'Alertes'|'Audit IA';
-class ApiError extends Error { constructor(public status:number, message:string){super(message);} }
-async function api<T>(path:string, token?:string, payload?:object):Promise<T>{
-  const ctrl = new AbortController(); const timer = setTimeout(()=>ctrl.abort(),12000);
-  try {
-    const headers:Record<string,string> = {Accept:'application/json'};
-    if(token) headers.Authorization=`Bearer ${token}`;
-    if(payload) headers['Content-Type']='application/json';
-    const r=await fetch(`${BASE}/${path}/`,{method:payload?'POST':'GET',headers,body:payload?JSON.stringify(payload):undefined,signal:ctrl.signal});
-    if(!r.ok) throw new ApiError(r.status,`HTTP ${r.status}`);
-    return await r.json() as T;
-  } finally {clearTimeout(timer);}
+const services: Record<string, string> = {
+  health: 'état du système', statistics: 'statistiques', budget: 'budget d’alertes',
+  transactions: 'transactions', model: 'modèle actif',
+};
+
+const Auth = createContext<{
+  session: Session | null;
+  signIn: (session: Session) => void;
+  signOut: () => void;
+} | null>(null);
+
+export default function App({ children }: PropsWithChildren) {
+  const [session, setSession] = useState<Session | null>(null);
+  const signOut = useCallback(() => setSession(null), []);
+  useEffect(() => {
+    if (!session) return;
+    const expiry = setTimeout(signOut, session.expires_in * 1000);
+    return () => clearTimeout(expiry);
+  }, [session, signOut]);
+
+  return <Auth.Provider value={{ session, signIn: setSession, signOut }}>{children}</Auth.Provider>;
 }
-const num=(v?:number,d=0)=>typeof v==='number'&&Number.isFinite(v)?v.toLocaleString('fr-FR',{maximumFractionDigits:d}):'—';
-const pct=(v?:number,d=2)=>typeof v==='number'&&Number.isFinite(v)?`${num(v*100,d)} %`:'—';
-const date=(v:string)=>{const t=new Date(v);return Number.isNaN(t.valueOf())?'—':t.toLocaleString('fr-FR');};
-function Panel({children}:{children:React.ReactNode}){return <View style={s.panel}>{children}</View>;}
-function Metric({label,value,color=C.ink}:{label:string;value:string;color?:string}){return <View style={s.metric}><Text style={s.muted}>{label}</Text><Text style={[s.metricValue,{color}]}>{value}</Text></View>;}
-function Line({label,value}:{label:string;value:string}){return <View style={s.line}><Text style={[s.muted,{flex:1}]}>{label}</Text><Text style={[s.body,{flexShrink:1,textAlign:'right'}]}>{value}</Text></View>;}
-function Action({label,onPress,disabled=false}:{label:string;onPress:()=>void;disabled?:boolean}){return <Pressable accessibilityRole="button" disabled={disabled} onPress={onPress} style={[s.action,disabled&&{opacity:.5}]}><Text style={s.actionText}>{label}</Text></Pressable>;}
-function Meter({segments}:{segments:{value:number;color:string}[]}){const total=segments.reduce((a,b)=>a+Math.max(0,b.value),0);return <View style={s.meter}>{total>0&&segments.filter(x=>x.value>0).map((x,i)=><View key={i} style={{flex:x.value,backgroundColor:x.color}}/>)}</View>;}
-function Login({onLogin}:{onLogin:(session:Session)=>void}){
-  const [username,U]=useState(''); const [password,P]=useState(''); const [busy,B]=useState(false); const [error,E]=useState('');
-  async function submit(){if(busy||!username.trim()||!password)return; B(true); E(''); try{const session=await api<Session>('login',undefined,{username:username.trim(),password});if(!session.token||!session.username)throw new Error('invalid response');P('');onLogin(session);}catch(e){E(e instanceof ApiError&&e.status===401?'Identifiants invalides ou compte non autorisé.':e instanceof ApiError&&e.status===429?'Trop de tentatives. Réessayez dans une minute.':'Connexion au serveur impossible. Vérifiez Django et ADB.');}finally{B(false);}}
-  return <KeyboardAvoidingView style={{flex:1}} behavior={Platform.OS==='ios'?'padding':undefined}><ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={s.login}>
-    <View style={s.logo}><Text style={s.logoText}>FG</Text></View><Text style={s.kicker}>CENTRE DE SURVEILLANCE</Text><Text style={s.hero}>FraudGuard AI</Text><Text style={s.muted}>Espace analyste • Détection de fraude bancaire</Text>
-    <Panel><Text style={s.title}>Connexion</Text><Text style={s.muted}>Utilisez votre compte analyste Django.</Text><TextInput accessibilityLabel="Identifiant" style={s.input} placeholder="Identifiant" placeholderTextColor={C.muted} value={username} onChangeText={U} autoCapitalize="none" autoCorrect={false}/><TextInput accessibilityLabel="Mot de passe" style={s.input} placeholder="Mot de passe" placeholderTextColor={C.muted} secureTextEntry value={password} onChangeText={P} onSubmitEditing={()=>void submit()}/>{!!error&&<Text style={s.error}>{error}</Text>}<Action label={busy?'Connexion…':'Se connecter'} disabled={busy||!username.trim()||!password} onPress={()=>void submit()}/></Panel><Text style={s.foot}>Prototype académique • Données simulées • Connexion locale USB</Text>
-  </ScrollView></KeyboardAvoidingView>;
+
+export function useAuth() {
+  const context = useContext(Auth);
+  if (!context) throw new Error('Auth provider missing');
+  return context;
 }
-function Home({d}:{d:Dashboard}){const st=d.statistics,b=d.budget,m=d.model;return <><View style={s.metrics}><Metric label="Transactions" value={num(st?.total_transactions)}/><Metric label="Autorisées" value={num(st?.approved)} color={C.green}/><Metric label="Bloquées" value={num(st?.blocked)} color={C.red}/><Metric label="En attente" value={num(st?.held)} color={C.amber}/></View><Panel><Text style={s.title}>Répartition des décisions</Text><Meter segments={[{value:st?.approved??0,color:C.green},{value:st?.blocked??0,color:C.red},{value:st?.held??0,color:C.amber}]}/><Line label="Montant cumulé" value={num(st?.total_amount,2)}/><Line label="Latence moyenne avant stockage" value={st?`${num(st.average_decision_latency_ms,2)} ms`:'—'}/></Panel><Panel><Text style={s.kicker}>REDIS / JOURNÉE UTC</Text><Text style={s.title}>Budget d’alertes</Text><Text style={s.hero}>{num(b?.alerts_today)} / {num(b?.daily_budget)}</Text><Meter segments={[{value:b?.alerts_today??0,color:C.cyan},{value:b?.remaining_alerts??0,color:C.edge}]}/><Line label="Alertes restantes" value={num(b?.remaining_alerts)}/></Panel><Panel><Text style={s.title}>Modèle actif</Text><Line label="Algorithme" value={m?.algorithm??'—'}/><Line label="Version" value={m?.version??d.health?.version??'—'}/><Line label="Seuil de décision" value={num(m?.threshold,6)}/><Line label="PostgreSQL" value={d.health?.database??'—'}/></Panel></>;}
-function Transactions({rows,alerts}:{rows:Tx[]|undefined;alerts:boolean}){const [filter,F]=useState('Tous'); const list=rows?.filter(x=>alerts?x.decision!=='APPROVED':filter==='Tous'||x.decision===filter);return <><Text style={s.muted}>Les 100 dernières transactions au maximum. {alerts?'Décisions bloquées ou en attente.':'Filtrage local.'}</Text>{!alerts&&<View style={s.filters}>{['Tous','APPROVED','BLOCKED','HOLD_BUDGET_EXHAUSTED'].map(f=><Pressable accessibilityRole="button" key={f} onPress={()=>F(f)} style={[s.chip,filter===f&&s.selected]}><Text style={{color:filter===f?C.cyan:C.muted,fontSize:12}}>{f==='Tous'?'Toutes':f==='APPROVED'?'Autorisées':f==='BLOCKED'?'Bloquées':'En attente'}</Text></Pressable>)}</View>}{!list?<Text style={s.error}>Historique indisponible.</Text>:list.length===0?<Panel><Text style={s.muted}>Aucune transaction correspondante.</Text></Panel>:list.map(x=>{const color=x.decision==='APPROVED'?C.green:x.decision==='BLOCKED'?C.red:C.amber;return <Panel key={x.request_id}><View style={s.line}><Text style={[s.kicker,{color}]}>{x.decision}</Text><Text style={s.muted}>#{x.request_id.slice(0,8)}</Text></View><Text style={s.metricValue}>{num(x.amount,2)}</Text><Line label="Score du modèle" value={pct(x.risk_score)}/><Line label="Alerte créée" value={x.alert_created?'Oui':'Non'}/><Line label="Latence avant stockage" value={`${num(x.decision_latency_ms,2)} ms`}/><Text style={s.muted}>{date(x.created_at)}</Text></Panel>;})}</>;}
-function AuditView({a}:{a:Audit|null}){if(!a)return <Panel><Text style={s.muted}>Rapport d’audit indisponible ou en cours de chargement.</Text></Panel>;const f=a.model_audit.fairlearn;return <><Panel><Text style={s.kicker}>GOUVERNANCE / VALIDATION</Text><Text style={s.title}>{a.active_model}</Text><Line label="Version déclarée" value={a.active_model_version}/><Line label="Transactions historiques" value={num(f?.overall?.count)}/><Line label="Recall global" value={pct(f?.overall?.recall)}/><Line label="Écart maximal de recall" value={`${num(f?.group_disparities?.recall*100,2)} points`}/></Panel>{[{name:'H2O AutoML',m:a.model_audit.h2o?.metrics},{name:'InterpretML — EBM',m:a.model_audit.interpretml}].map(({name,m})=><Panel key={name}><Text style={s.title}>{name}</Text><Line label="Average Precision" value={pct(m?.average_precision)}/><Line label="Recall" value={pct(m?.recall)}/><Line label="Precision" value={pct(m?.precision)}/><Line label="Alertes sur la validation" value={num(m?.alerts)}/></Panel>)}<Panel><Text style={s.title}>Fairlearn — Groupes de montants</Text>{Object.entries(f?.by_group??{}).map(([name,g])=><View key={name} style={s.group}><Text style={s.kicker}>{({Low:'Faible',Medium:'Moyen',High:'Élevé'} as Record<string,string>)[name]??name}</Text><Line label="Fraudes réelles" value={num(g.fraud_count)}/><Line label="Recall" value={pct(g.recall)}/><Line label="Faux positifs" value={pct(g.false_positive_rate,3)}/></View>)}<Text style={s.muted}>Audit par montant uniquement. Aucune conclusion d’équité démographique. Résultats historiques, pas des transactions en direct.</Text></Panel></>;}
-function Workspace({session,onLogout}:{session:Session;onLogout:()=>void}){
-  const [tab,T]=useState<Tab>('Accueil'); const [d,D]=useState<Dashboard>({});const [a,A]=useState<Audit|null>(null);const [busy,B]=useState(false);const [notice,N]=useState('');const [auditError,AE]=useState('');const [updated,Q]=useState('');const lock=useRef(false);const mounted=useRef(true);
-  const reload=useCallback(async()=>{if(lock.current||!mounted.current)return;lock.current=true;B(true);try{const r=await api<{data:Dashboard;errors:string[]}>('dashboard',session.token);if(!mounted.current)return;D(r.data??{});N(r.errors?.length?`Services indisponibles : ${r.errors.join(', ')}`:r.data?.health?.status!=='healthy'?'État du système non confirmé.':'');Q(new Date().toLocaleTimeString('fr-FR'));}catch(e){if(!mounted.current)return;if(e instanceof ApiError&&e.status===401){onLogout();return;}D({});N('Dashboard indisponible. Vérifiez les services.');}finally{lock.current=false;if(mounted.current)B(false);}},[session.token,onLogout]);
-  const auditReload=useCallback(async()=>{try{const r=await api<Audit>('audit',session.token);if(mounted.current){A(r);AE('');}}catch(e){if(!mounted.current)return;if(e instanceof ApiError&&e.status===401){onLogout();return;}A(null);AE('Service d’audit indisponible. Vérifiez Flask.');}},[session.token,onLogout]);
-  useEffect(()=>{mounted.current=true;void reload();const id=setInterval(()=>void reload(),5000);const expire=setTimeout(onLogout,session.expires_in*1000);return()=>{mounted.current=false;clearInterval(id);clearTimeout(expire);};},[reload,onLogout,session.expires_in]);
-  useEffect(()=>{if(tab==='Audit IA')void auditReload();},[tab,auditReload]);
-  return <><View style={s.header}><View style={s.logoSmall}><Text style={s.logoText}>FG</Text></View><View style={{flex:1}}><Text style={s.brand}>FraudGuard AI</Text><Text style={s.muted}>{session.username}</Text></View><Pressable accessibilityRole="button" onPress={onLogout}><Text style={{color:C.cyan,fontWeight:'600'}}>Déconnexion</Text></Pressable></View><ScrollView style={{flex:1}} contentContainerStyle={s.content} refreshControl={<RefreshControl refreshing={busy} onRefresh={()=>{void reload();if(tab==='Audit IA')void auditReload();}} tintColor={C.cyan} colors={[C.cyan]}/>}><Text style={s.kicker}>ESPACE ANALYSTE / PROTOTYPE</Text><Text style={s.hero}>{tab}</Text><Text style={{color:notice?C.amber:d.health?.status==='healthy'?C.green:C.muted}}>● {notice?'Service dégradé':d.health?.status==='healthy'?'Système opérationnel':'Vérification en cours'}</Text>{!!updated&&<Text style={s.muted}>Dernière actualisation : {updated}</Text>}{!!notice&&<Text style={s.error}>{notice}</Text>}{busy&&!updated&&<ActivityIndicator color={C.cyan}/>}{tab==='Accueil'?<Home d={d}/>:tab==='Audit IA'?<>{!!auditError&&<Text style={s.error}>{auditError}</Text>}<AuditView a={a}/></>:<Transactions key={tab} rows={d.transactions} alerts={tab==='Alertes'}/>}<Text style={s.foot}>Transactions simulées • Aucune opération bancaire réelle</Text></ScrollView><View style={s.nav}>{(['Accueil','Historique','Alertes','Audit IA'] as Tab[]).map(t=><Pressable key={t} accessibilityRole="button" accessibilityState={{selected:t===tab}} onPress={()=>T(t)} style={[s.navItem,t===tab&&s.selected]}><Text style={{fontSize:12,fontWeight:'700',color:t===tab?C.cyan:C.muted}}>{t}</Text></Pressable>)}</View></>;
+
+function useWorkspaceData(token: string, signOut: () => void) {
+  const [data, setData] = useState<Dashboard>({});
+  const [audit, setAudit] = useState<Audit>();
+  const [checking, setChecking] = useState(true);
+  const [auditBusy, setAuditBusy] = useState(true);
+  const [notice, setNotice] = useState('');
+  const [auditError, setAuditError] = useState('');
+  const [updated, setUpdated] = useState('');
+  const mounted = useRef(false);
+  const loadingDashboard = useRef(false);
+  const loadingAudit = useRef(false);
+
+  const refresh = useCallback(async () => {
+    if (!mounted.current || loadingDashboard.current) return;
+    loadingDashboard.current = true;
+    setChecking(true);
+    try {
+      const result = await api<{ data: Dashboard; errors: string[] }>('dashboard', token);
+      if (!mounted.current) return;
+      setData(previous => ({ ...previous, ...result.data }));
+      const unavailable = result.errors.map(name => services[name] ?? name);
+      setNotice(unavailable.length
+        ? `Certaines données peuvent être anciennes. Services concernés : ${unavailable.join(', ')}.`
+        : result.data.health?.status !== 'healthy' ? 'L’état du système reste à confirmer.' : '');
+      setUpdated(new Date().toLocaleTimeString('fr-FR'));
+    } catch (error) {
+      if (!mounted.current) return;
+      if (error instanceof ApiError && error.status === 401) {
+        signOut();
+        return;
+      }
+      setNotice('Connexion au tableau de bord impossible. Les dernières données peuvent être anciennes.');
+    } finally {
+      loadingDashboard.current = false;
+      if (mounted.current) setChecking(false);
+    }
+  }, [token, signOut]);
+
+  const refreshAudit = useCallback(async () => {
+    if (!mounted.current || loadingAudit.current) return;
+    loadingAudit.current = true;
+    setAuditBusy(true);
+    try {
+      const report = await api<Audit>('audit', token);
+      if (!mounted.current) return;
+      setAudit(report);
+      setAuditError('');
+    } catch (error) {
+      if (!mounted.current) return;
+      if (error instanceof ApiError && error.status === 401) {
+        signOut();
+        return;
+      }
+      setAuditError('Le service Flask n’a pas répondu. Le rapport peut être ancien.');
+    } finally {
+      loadingAudit.current = false;
+      if (mounted.current) setAuditBusy(false);
+    }
+  }, [token, signOut]);
+
+  useEffect(() => {
+    mounted.current = true;
+    void refresh();
+    const timer = setInterval(() => void refresh(), 5000);
+    return () => {
+      mounted.current = false;
+      clearInterval(timer);
+    };
+  }, [refresh]);
+
+  return { data, checking, updated, notice, audit, auditBusy, auditError, refresh, refreshAudit };
 }
-export default function App(){const [session,S]=useState<Session|null>(null);const logout=useCallback(()=>S(null),[]);return <SafeAreaProvider><SafeAreaView style={s.root}><StatusBar barStyle="light-content" backgroundColor={C.bg}/>{session?<Workspace session={session} onLogout={logout}/>:<Login onLogin={S}/>}</SafeAreaView></SafeAreaProvider>;}
-const s=StyleSheet.create({root:{flex:1,backgroundColor:C.bg},login:{padding:24,flexGrow:1,justifyContent:'center',gap:16},logo:{backgroundColor:C.cyan,borderRadius:18,width:65,height:65,alignItems:'center',justifyContent:'center'},logoSmall:{backgroundColor:C.cyan,borderRadius:10,width:40,height:40,alignItems:'center',justifyContent:'center'},logoText:{color:C.bg,fontWeight:'900',fontSize:21},kicker:{color:C.cyan,fontSize:11,fontWeight:'800',letterSpacing:1.1},hero:{color:C.ink,fontSize:29,fontWeight:'800'},title:{color:C.ink,fontSize:18,fontWeight:'700'},brand:{color:C.ink,fontSize:17,fontWeight:'800'},muted:{color:C.muted,fontSize:13,lineHeight:19},body:{color:C.ink,fontSize:13},foot:{color:C.muted,fontSize:11,textAlign:'center',lineHeight:17},panel:{backgroundColor:C.panel,borderRadius:15,borderWidth:1,borderColor:C.edge,padding:16,gap:10},input:{backgroundColor:C.bg,borderColor:C.edge,borderWidth:1,borderRadius:10,padding:13,color:C.ink,fontSize:16},action:{backgroundColor:C.cyan,padding:14,borderRadius:10,alignItems:'center'},actionText:{color:C.bg,fontSize:16,fontWeight:'800'},error:{color:C.amber,backgroundColor:C.panel,padding:10,borderRadius:8,fontSize:13},header:{flexDirection:'row',alignItems:'center',gap:10,paddingHorizontal:16,paddingVertical:12,borderBottomWidth:1,borderBottomColor:C.edge},content:{padding:16,gap:14},metrics:{flexDirection:'row',flexWrap:'wrap',gap:8},metric:{flexBasis:'47%',flexGrow:1,backgroundColor:C.panel,borderColor:C.edge,borderWidth:1,borderRadius:13,padding:13,gap:6},metricValue:{color:C.ink,fontSize:25,fontWeight:'800'},line:{flexDirection:'row',alignItems:'center',justifyContent:'space-between',gap:10},meter:{height:12,borderRadius:8,overflow:'hidden',backgroundColor:C.edge,flexDirection:'row'},nav:{flexDirection:'row',padding:8,gap:4,borderTopWidth:1,borderTopColor:C.edge},navItem:{flex:1,alignItems:'center',justifyContent:'center',paddingVertical:12,borderRadius:9},selected:{backgroundColor:'#20384e'},filters:{flexDirection:'row',flexWrap:'wrap',gap:6},chip:{borderWidth:1,borderColor:C.edge,borderRadius:9,padding:9},group:{gap:7,borderTopWidth:1,borderTopColor:C.edge,paddingTop:10}});
+
+const WorkspaceContext = createContext<ReturnType<typeof useWorkspaceData> | null>(null);
+
+export function WorkspaceProvider({ token, signOut, children }: PropsWithChildren<{ token: string; signOut: () => void }>) {
+  const workspace = useWorkspaceData(token, signOut);
+  return <WorkspaceContext.Provider value={workspace}>{children}</WorkspaceContext.Provider>;
+}
+
+export function useWorkspace() {
+  const context = useContext(WorkspaceContext);
+  if (!context) throw new Error('Workspace provider missing');
+  return context;
+}

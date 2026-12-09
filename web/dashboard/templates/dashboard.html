@@ -1,1 +1,93 @@
-{% load static %}<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>FraudGuard AI | Surveillance</title><link rel="stylesheet" href="{% static 'style.css' %}"><script defer src="{% static 'dashboard.js' %}"></script></head><body><div class="shell"><aside><div class="brand"><span class="logo">FG</span> FraudGuard AI</div><p class="eyebrow">ESPACE ANALYSTE</p><nav><a href="#overview">Vue d'ensemble</a><a href="#transactions">Transactions</a><a href="#model">Modèle IA</a><a href="{% url 'audit' %}">Audit IA</a></nav><div class="aside-bottom"><span class="muted">Connecté : {{ request.user.username }}</span><form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="secondary">Déconnexion</button></form><p class="tiny muted">Prototype académique<br>Transactions simulées</p></div></aside><main><header id="overview"><div><p class="eyebrow">CENTRE DE SURVEILLANCE / TEMPS RÉEL</p><h1>Vue d'ensemble</h1><p class="muted">Détection de fraude bancaire et suivi opérationnel.</p></div><div><span id="status" class="pill">Connexion…</span><p id="updated" class="tiny muted">En attente de données</p><button class="secondary" id="refresh">Actualiser</button></div></header><p id="notice" class="notice" hidden></p><section class="kpis"><article><p>Transactions enregistrées</p><strong id="total">—</strong><small>Historique complet</small></article><article><p>Autorisées</p><strong class="green" id="approved">—</strong><small>Décision APPROVED</small></article><article><p>Bloquées</p><strong class="red" id="blocked">—</strong><small>Décision BLOCKED</small></article><article><p>En attente</p><strong class="amber" id="held">—</strong><small>Budget épuisé</small></article></section><section class="two"><article><p class="eyebrow">DÉCISIONS</p><h2>Répartition des transactions</h2><div class="stack" aria-label="Répartition des décisions"><span id="bar-approved"></span><span id="bar-blocked"></span><span id="bar-held"></span></div><div class="legend"><span class="green">● Autorisées</span><span class="red">● Bloquées</span><span class="amber">● En attente</span></div><p class="muted">Montant cumulé : <b id="amount">—</b></p><p class="muted">Latence moyenne de décision (avant stockage) : <b id="latency">—</b></p></article><article><p class="eyebrow">REDIS / JOURNÉE UTC</p><h2>Budget d'alertes</h2><strong class="big" id="budget">—</strong><div class="track"><span id="budget-bar"></span></div><p class="muted">Alertes consommées : <b id="used">—</b></p><p class="muted">Restantes : <b id="remaining">—</b></p></article></section><section id="transactions" class="panel"><div class="section-head"><div><p class="eyebrow">POSTGRESQL / HISTORIQUE</p><h2>Dernières transactions</h2></div><select id="filter" aria-label="Filtrer les décisions"><option value="">Toutes les décisions</option><option>APPROVED</option><option>BLOCKED</option><option>HOLD_BUDGET_EXHAUSTED</option></select></div><p id="table-count" class="tiny muted">100 dernières transactions au maximum.</p><div class="table-wrap"><table><thead><tr><th>Requête</th><th>Date</th><th>Montant</th><th>Score IA</th><th>Décision</th><th>Alerte</th><th>Latence décision</th></tr></thead><tbody id="rows"><tr><td colspan="7">Chargement…</td></tr></tbody></table></div></section><section id="model" class="panel"><p class="eyebrow">MLFLOW / MODÈLE ACTIF</p><h2>Informations du modèle</h2><div class="model-grid"><div><span>Algorithme</span><b id="algorithm">—</b></div><div><span>Version</span><b id="version">—</b></div><div><span>Seuil</span><b id="threshold">—</b></div><div><span>Base de données</span><b id="database">—</b></div></div><p class="tiny muted">Les scores ne sont pas des probabilités de fraude calibrées. Les décisions sont simulées.</p></section><footer>FraudGuard AI • FastAPI / PostgreSQL / Redis / MLflow • Actualisation toutes les 5 s</footer></main></div></body></html>
+{% extends "shell.html" %}
+{% load static %}
+{% block title %}Surveillance · FraudGuard-AI{% endblock %}
+{% block crumb %}Vue d’ensemble{% endblock %}
+{% block scripts %}<script defer src="{% static 'dashboard.js' %}"></script>{% endblock %}
+{% block topbar %}<span id="status" class="status"><i></i><span id="status-text">Connexion…</span></span>{% endblock %}
+{% block content %}
+<div id="monitor" data-url="{% url 'dashboard_data' %}">
+    <div class="page-head">
+        <div><h1 id="page-title">Vue d’ensemble</h1><p id="page-description">Suivez les décisions de fraude et la capacité de traitement des alertes.</p></div>
+        <div class="page-actions"><span id="updated" class="muted"></span><button class="button" id="refresh" type="button">{% include "icon.html" with name="refresh" %}Actualiser</button></div>
+    </div>
+    <div id="notice" class="feedback" role="status" hidden>{% include "icon.html" with name="info" %}<span id="notice-text"></span></div>
+    <noscript><div class="feedback">Activez JavaScript pour consulter les transactions et les indicateurs.</div></noscript>
+
+    <section data-view="overview" aria-labelledby="page-title">
+        <div class="hero">
+            <div class="hero-copy">
+                <span class="hero-label">{% include "icon.html" with name="shield" %} Surveillance des transactions</span>
+                <h2>Détection de fraude bancaire</h2>
+                <p>Retrouvez les décisions du modèle sur les dernières transactions.</p>
+                <a class="button hero-button" href="#transactions">Consulter l’historique {% include "icon.html" with name="arrow" %}</a>
+            </div>
+            <div class="radar" aria-hidden="true"><span>{% include "icon.html" with name="shield" %}</span></div>
+        </div>
+        <div class="kpis" aria-label="Indicateurs">
+            <article class="kpi"><span class="tile blue">{% include "icon.html" with name="list" %}</span><div><p>Transactions</p><strong id="total">—</strong><small>Historique complet</small></div></article>
+            <article class="kpi"><span class="tile green">{% include "icon.html" with name="check" %}</span><div><p>Autorisées</p><strong id="approved">—</strong><small>Décision approuvée</small></div></article>
+            <article class="kpi"><span class="tile red">{% include "icon.html" with name="blocked" %}</span><div><p>Bloquées</p><strong id="blocked">—</strong><small>Blocage par le modèle</small></div></article>
+            <article class="kpi"><span class="tile amber">{% include "icon.html" with name="clock" %}</span><div><p>En attente</p><strong id="held">—</strong><small>Budget épuisé</small></div></article>
+        </div>
+        <div class="split">
+            <section class="panel">
+                <div class="section-head"><div><h2>Répartition des décisions</h2><p>Historique complet</p></div><span class="tile blue">{% include "icon.html" with name="chart" %}</span></div>
+                <div class="distribution">
+                    <div class="donut" id="donut" aria-hidden="true"><div><strong id="chart-total">—</strong><small>transactions</small></div></div>
+                    <dl class="legend">
+                        <div><dt><i class="dot green"></i>Autorisées</dt><dd id="legend-approved">—</dd></div>
+                        <div><dt><i class="dot red"></i>Bloquées</dt><dd id="legend-blocked">—</dd></div>
+                        <div><dt><i class="dot amber"></i>En attente</dt><dd id="legend-held">—</dd></div>
+                    </dl>
+                </div>
+            </section>
+            <section class="panel">
+                <div class="section-head"><div><h2>Budget d’alertes</h2><p>Journée UTC</p></div><span class="tile amber">{% include "icon.html" with name="bell" %}</span></div>
+                <div class="budget-number"><strong id="used">—</strong><span>sur <b id="budget">—</b> alertes</span></div>
+                <div class="track" aria-hidden="true"><span id="budget-bar"></span></div>
+                <dl class="facts"><div><dt>Alertes restantes</dt><dd id="remaining">—</dd></div><div><dt>Budget utilisé</dt><dd id="budget-percent">—</dd></div></dl>
+            </section>
+        </div>
+        <section class="panel">
+            <div class="section-head"><div><h2>Transactions récentes</h2><p>Dernières décisions reçues</p></div><a class="text-link" href="#transactions">Voir l’historique {% include "icon.html" with name="arrow" %}</a></div>
+            {% include "transaction_table.html" with id="preview-rows" name="Dernières transactions" %}
+        </section>
+    </section>
+
+    <section data-view="transactions" aria-labelledby="page-title" hidden>
+        <div class="panel">
+            <div class="section-head table-head"><div><h2>Dernières transactions</h2><p id="table-count">100 dernières transactions au maximum.</p></div>
+                <label class="filter">Décision
+                    <select id="filter"><option value="">Toutes les décisions</option><option value="APPROVED">Autorisées</option><option value="BLOCKED">Bloquées</option><option value="HOLD_BUDGET_EXHAUSTED">En attente</option></select>
+                </label>
+            </div>
+            {% include "transaction_table.html" with id="rows" name="Historique des transactions" %}
+        </div>
+    </section>
+
+    <section data-view="alerts" aria-labelledby="page-title" hidden>
+        <div class="kpis alert-kpis" id="alert-kpis"></div>
+        <div id="alert-list" class="alert-grid"><div class="panel state" role="status">Chargement des alertes…</div></div>
+    </section>
+
+    <section data-view="model" aria-labelledby="page-title" hidden>
+        <div class="split">
+            <article class="kpi"><span class="tile blue">{% include "icon.html" with name="chart" %}</span><div><p>Montant cumulé</p><strong id="amount">—</strong><small>Historique complet</small></div></article>
+            <article class="kpi"><span class="tile blue">{% include "icon.html" with name="clock" %}</span><div><p>Latence moyenne de décision</p><strong id="latency">—</strong><small>Avant stockage</small></div></article>
+        </div>
+        <section class="panel">
+            <div class="section-head"><div><h2>Activité des transactions</h2><p id="activity-period">100 dernières transactions au maximum.</p></div><span class="tile blue">{% include "icon.html" with name="chart" %}</span></div>
+            <div id="activity" class="activity" role="img" aria-label="Chargement de l’activité"></div>
+        </section>
+        <section class="panel">
+            <div class="section-head"><div><h2>Modèle actif</h2><p>Configuration de la décision et état du stockage</p></div><span class="tile blue">{% include "icon.html" with name="scan" %}</span></div>
+            <dl class="model-grid"><div><dt>Algorithme</dt><dd id="algorithm">—</dd></div><div><dt>Version</dt><dd id="version">—</dd></div><div><dt>Seuil de décision</dt><dd id="threshold">—</dd></div><div><dt>PostgreSQL</dt><dd id="database">—</dd></div></dl>
+            <p class="caption">Le score affiché est le score brut du modèle. Les décisions sont simulées.</p>
+        </section>
+    </section>
+</div>
+<template id="notice-icon">{% include "icon.html" with name="info" %}</template>
+<template id="alert-icon">{% include "icon.html" with name="bell" %}</template>
+<template id="clock-icon">{% include "icon.html" with name="clock" %}</template>
+<template id="blocked-icon">{% include "icon.html" with name="blocked" %}</template>
+{% endblock %}

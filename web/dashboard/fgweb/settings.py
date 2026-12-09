@@ -27,3 +27,12 @@ SESSION_COOKIE_SAMESITE = "Lax"
 X_FRAME_OPTIONS = "DENY"
 FRAUD_API_URL = os.getenv("FRAUD_API_URL", "http://127.0.0.1:8000").rstrip("/")
 FRAUD_API_KEY = os.environ["API_KEY"]
+
+
+# Docker configuration
+if os.getenv("DJANGO_DB_PATH"):
+    DATABASES["default"]["NAME"] = Path(os.environ["DJANGO_DB_PATH"])
+
+if os.getenv("DJANGO_CONTAINER") == "1":
+    STATIC_ROOT = BASE_DIR / "staticfiles"
+    MIDDLEWARE.insert(1, "whitenoise.middleware.WhiteNoiseMiddleware")

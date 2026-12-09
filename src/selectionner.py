@@ -27,7 +27,8 @@ with open(ROOT / "params.yaml") as f:
 
 business = params["business"]
 
-mlflow.set_tracking_uri("http://127.0.0.1:5000")
+import os
+mlflow.set_tracking_uri(os.getenv("MLFLOW_TRACKING_URI", "http://127.0.0.1:5000"))
 mlflow.set_experiment("FraudGuard-Model-Selection")
 
 val = pd.read_csv(ROOT / "data/processed/validation.csv")

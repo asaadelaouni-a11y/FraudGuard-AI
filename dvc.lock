@@ -42,14 +42,17 @@ stages:
       hash: md5
       md5: 6839107fd1b75011f6affad01347d9a1
       size: 90656342
+      isexec: true
     - path: data/processed/validation.csv
       hash: md5
       md5: b076601e2139bfd6dce23440b8c92a81
       size: 30291484
+      isexec: true
     - path: src/entrainer.py
       hash: md5
-      md5: f4646b1ca0eadb33dc6ad2822c361b5d
-      size: 4007
+      md5: 02d37dcf4af21b0f1566d8ff267be180
+      size: 4207
+      isexec: true
     params:
       params.yaml:
         business:
@@ -64,13 +67,13 @@ stages:
     outs:
     - path: models/baselines
       hash: md5
-      md5: a1e258ee2b065e0c2708c0bd78a45d5a.dir
-      size: 3889034
+      md5: 8182ad632e68266ab241a1ff71289fc0.dir
+      size: 3889066
       nfiles: 2
     - path: reports/baseline_metrics.json
       hash: md5
-      md5: e07a3f355e812eb536ba495d9217cf05
-      size: 988
+      md5: 58935644197d166125e396beb828eaa4
+      size: 959
   automl:
     cmd: python src/automl_flaml.py
     deps:
@@ -78,14 +81,17 @@ stages:
       hash: md5
       md5: 6839107fd1b75011f6affad01347d9a1
       size: 90656342
+      isexec: true
     - path: data/processed/validation.csv
       hash: md5
       md5: b076601e2139bfd6dce23440b8c92a81
       size: 30291484
+      isexec: true
     - path: src/automl_flaml.py
       hash: md5
-      md5: eb44664cca33b8f84e89e91357466579
-      size: 4563
+      md5: 50f87ef2dbafc68b1d3e709ef5fb47c0
+      size: 4789
+      isexec: true
     params:
       params.yaml:
         automl:
@@ -99,13 +105,13 @@ stages:
     outs:
     - path: models/automl
       hash: md5
-      md5: 14a1d3ceb1a016b85c5e896290cbda00.dir
-      size: 47497
+      md5: 014d99f3fb6e679b6ec33c8b1180f651.dir
+      size: 529660
       nfiles: 1
     - path: reports/automl_metrics.json
       hash: md5
-      md5: 8c08b0ecde529b22a4297b0ad27e4d25
-      size: 940
+      md5: 6d23ce6a76a9aefcb8983dae25fb8414
+      size: 927
   selection:
     cmd: python src/selectionner.py
     deps:
@@ -113,20 +119,22 @@ stages:
       hash: md5
       md5: b076601e2139bfd6dce23440b8c92a81
       size: 30291484
+      isexec: true
     - path: models/automl
       hash: md5
-      md5: 14a1d3ceb1a016b85c5e896290cbda00.dir
-      size: 47497
+      md5: 014d99f3fb6e679b6ec33c8b1180f651.dir
+      size: 529660
       nfiles: 1
     - path: models/baselines
       hash: md5
-      md5: a1e258ee2b065e0c2708c0bd78a45d5a.dir
-      size: 3889034
+      md5: 8182ad632e68266ab241a1ff71289fc0.dir
+      size: 3889066
       nfiles: 2
     - path: src/selectionner.py
       hash: md5
-      md5: ffed3e8bb304d93f1ade13fc3cb89ded
-      size: 5945
+      md5: fee63d6ef23fb3ddc7ab6fbbe28134cf
+      size: 6275
+      isexec: true
     params:
       params.yaml:
         business:
@@ -136,25 +144,25 @@ stages:
     outs:
     - path: models/candidate
       hash: md5
-      md5: c5ed2c9a4ade6e669cad4e5b48abfdf1.dir
-      size: 3885
+      md5: 0ee8bc8be43a878ad1ed0de63ae279d1.dir
+      size: 530760
       nfiles: 2
     - path: reports/comparaison_latence.png
       hash: md5
-      md5: 1460bb8b8fedc8bb8259c4c42eb41815
-      size: 52608
+      md5: 36cadca4293cde0515c01b4e11c1fbe0
+      size: 59446
     - path: reports/comparaison_modeles.png
       hash: md5
-      md5: 2b2734348b154f8c9d45459a86e10ae3
-      size: 51652
+      md5: 00016a2cab1367c90c9682f6a190bf10
+      size: 57831
     - path: reports/model_comparison.csv
       hash: md5
-      md5: 8f1e4ba92382a882f69fb3fbf0f79fce
-      size: 935
+      md5: 71f134657e17d4b8f5e518381d54b1e1
+      size: 926
     - path: reports/model_comparison.json
       hash: md5
-      md5: 36e3e88d9db15c8d3a32d522cd8a0d24
-      size: 1978
+      md5: a10b07cca9305d88f062e81b2f0523fa
+      size: 1918
   evaluation_finale:
     cmd: python src/evaluer.py
     deps:
@@ -162,32 +170,34 @@ stages:
       hash: md5
       md5: ea2733bbd51fed5ca61026eb55e36046
       size: 30307609
+      isexec: true
     - path: models/candidate
       hash: md5
-      md5: c5ed2c9a4ade6e669cad4e5b48abfdf1.dir
-      size: 3885
+      md5: 0ee8bc8be43a878ad1ed0de63ae279d1.dir
+      size: 530760
       nfiles: 2
     - path: src/evaluer.py
       hash: md5
-      md5: dc8de4de496e683e4c45ef2a3a94e524
-      size: 3966
+      md5: 8046e1427801bb1fa92850cd24d2c385
+      size: 4190
+      isexec: true
     outs:
     - path: reports/test_confusion_matrix.png
       hash: md5
-      md5: 8e9b1351329b4c25935458ed6574b6e0
-      size: 41941
+      md5: 4e19fe8b39b7c5f6a074a131277e11f5
+      size: 45177
     - path: reports/test_metrics.json
       hash: md5
-      md5: 1915d18bc5abe757754b4d1d19bec5c5
-      size: 459
+      md5: 7ee700ef3c06416749db7ee5f768ee2e
+      size: 460
     - path: reports/test_precision_recall.png
       hash: md5
-      md5: b53bce8b3fc9d2fdc26f810eeb5cdb99
-      size: 57895
+      md5: 9a85a730653231d80f77e67551243478
+      size: 62521
     - path: reports/test_roc_curve.png
       hash: md5
-      md5: f46c1b230a297c1ac681ee68e5414c7a
-      size: 60653
+      md5: d2ab37e37bc59de9275364effb766d57
+      size: 67855
   xai:
     cmd: python src/explain.py
     deps:
@@ -195,45 +205,48 @@ stages:
       hash: md5
       md5: 6839107fd1b75011f6affad01347d9a1
       size: 90656342
+      isexec: true
     - path: data/processed/validation.csv
       hash: md5
       md5: b076601e2139bfd6dce23440b8c92a81
       size: 30291484
+      isexec: true
     - path: models/candidate
       hash: md5
-      md5: c5ed2c9a4ade6e669cad4e5b48abfdf1.dir
-      size: 3885
+      md5: 0ee8bc8be43a878ad1ed0de63ae279d1.dir
+      size: 530760
       nfiles: 2
     - path: src/explain.py
       hash: md5
-      md5: f8b85cc078da99667c3a7c774868d1ea
-      size: 5487
+      md5: de191cc18d78439a7447ff6aa47eaf35
+      size: 7430
+      isexec: true
     outs:
     - path: reports/lime_explanation.html
       hash: md5
-      md5: 276232138c34a8e0bc1ec499a1c19da1
-      size: 1269253
+      md5: 3ff0357019aa86fe40b58908190432ef
+      size: 1232161
     - path: reports/lime_local.png
       hash: md5
-      md5: c1a049f9e8a0b1c7c72d6dc3fd17b541
-      size: 50851
+      md5: c88cb8b6248e04d70e28bde3961f41aa
+      size: 58354
     - path: reports/shap_beeswarm.png
       hash: md5
-      md5: fbbdfe6e2952566625c85bacdc3bc046
-      size: 153150
+      md5: 05943dc035129afb526935551e87f5ae
+      size: 264621
     - path: reports/shap_global.png
       hash: md5
-      md5: 79223e81335846285b6f99485056bf4d
-      size: 98786
+      md5: 7ee2ff28ae6a804cbc5b069675aa0ee5
+      size: 108644
     - path: reports/shap_importance.csv
       hash: md5
-      md5: 107b246511df921967035681e6426581
-      size: 727
+      md5: 97ac8a03b6b80823cc29ff819196a519
+      size: 435
     - path: reports/shap_local.png
       hash: md5
-      md5: 5c3a113842881ecfe66137514a02dcc8
-      size: 114823
+      md5: a5f85cb09cfb06dbd8e85a3cc96717d3
+      size: 133497
     - path: reports/xai_results.json
       hash: md5
-      md5: ed2df0a6e4da564052d3ed274db6d6d1
-      size: 2212
+      md5: c80a49ad35468e0c018cf7a70ded7f6a
+      size: 2196

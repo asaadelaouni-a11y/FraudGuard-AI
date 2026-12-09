@@ -1,0 +1,20 @@
+FROM python:3.11-slim
+
+ENV PYTHONDONTWRITEBYTECODE=1
+ENV PYTHONUNBUFFERED=1
+ENV PIP_NO_CACHE_DIR=1
+
+WORKDIR /app/web/dashboard
+
+COPY docker/requirements-django.txt /tmp/requirements-django.txt
+
+RUN python -m pip install --only-binary=:all: -r /tmp/requirements-django.txt && python -m pip check
+
+COPY web/dashboard/manage.py ./
+COPY web/dashboard/fgweb/ ./fgweb/
+COPY web/dashboard/templates/ ./templates/
+COPY web/dashboard/static/ ./static/
+
+EXPOSE 8088
+
+CMD ["sh", "-c", "test -s /state/db.sqlite3 && python manage.py migrate --check && python manage.py collectstatic --noinput && exec gunicorn fgweb.wsgi:application --bind 0.0.0.0:8088 --workers 1 --threads 4"]

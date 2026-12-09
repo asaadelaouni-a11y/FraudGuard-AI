@@ -7,8 +7,12 @@ from prefect import flow, task, get_run_logger
 
 ROOT = Path(__file__).resolve().parents[1]
 
-SCRIPTS = ROOT / ".venv" / "Scripts"
-DVC = SCRIPTS / "dvc.exe"
+if os.name == "nt":
+    SCRIPTS = ROOT / ".venv" / "Scripts"
+    DVC = SCRIPTS / "dvc.exe"
+else:
+    SCRIPTS = Path("/usr/local/bin")
+    DVC = SCRIPTS / "dvc"
 
 
 def run_dvc(*args):

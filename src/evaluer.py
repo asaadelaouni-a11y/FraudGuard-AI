@@ -24,7 +24,8 @@ from sklearn.metrics import (
 
 ROOT = Path(__file__).resolve().parents[1]
 
-mlflow.set_tracking_uri("http://127.0.0.1:5000")
+import os
+mlflow.set_tracking_uri(os.getenv("MLFLOW_TRACKING_URI", "http://127.0.0.1:5000"))
 mlflow.set_experiment("FraudGuard-Final-Evaluation")
 
 candidate = ROOT / "models/candidate"

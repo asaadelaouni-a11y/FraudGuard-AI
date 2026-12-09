@@ -1,0 +1,20 @@
+FROM fraudguard-core:local
+
+USER root
+
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends git libgomp1 \
+    && rm -rf /var/lib/apt/lists/*
+
+ENV MPLBACKEND=Agg
+ENV PYTHONUNBUFFERED=1
+ENV PIP_NO_CACHE_DIR=1
+
+COPY docker/requirements-worker.txt /tmp/requirements-worker.txt
+
+RUN python -m pip install --prefer-binary -r /tmp/requirements-worker.txt \
+    && python -m pip check
+
+WORKDIR /workspace
+
+CMD ["prefect", "worker", "start", "--pool", "fraudguard-pool"]

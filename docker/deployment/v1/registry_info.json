@@ -1,0 +1,7 @@
+{
+    "model_name": "FraudGuard-Fraud-Detection",
+    "version": "1",
+    "alias": "candidate",
+    "model_uri": "models:/FraudGuard-Fraud-Detection@candidate",
+    "threshold": 0.9428024555690927
+}

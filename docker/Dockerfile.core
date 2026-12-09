@@ -1,0 +1,10 @@
+FROM python:3.11-slim
+ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 PIP_NO_CACHE_DIR=1 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1
+WORKDIR /app
+COPY docker/requirements-core.txt /tmp/requirements-core.txt
+RUN python -m pip install --only-binary=:all: -r /tmp/requirements-core.txt && python -m pip check
+COPY api/ /app/api/
+COPY docker/deployment/v1/metadata.json /app/docker/deployment/v1/metadata.json
+COPY docker/deployment/v1/registry_info.json /app/docker/deployment/v1/registry_info.json
+EXPOSE 5000 8000
+CMD ["python", "-m", "uvicorn", "api.main:app", "--host", "0.0.0.0", "--port", "8000"]

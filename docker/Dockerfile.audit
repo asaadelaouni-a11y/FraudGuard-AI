@@ -1,0 +1,9 @@
+FROM python:3.11-slim
+ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 PIP_NO_CACHE_DIR=1
+WORKDIR /app
+COPY docker/requirements-audit.txt /tmp/requirements-audit.txt
+RUN python -m pip install --only-binary=:all: -r /tmp/requirements-audit.txt && python -m pip check
+COPY web/audit_service/app.py /app/web/audit_service/app.py
+COPY reports/h2o_metrics.json reports/interpretml_metrics.json reports/fairlearn_metrics.json /app/reports/
+EXPOSE 5001
+CMD ["gunicorn", "--bind", "0.0.0.0:5001", "--workers", "1", "--threads", "2", "web.audit_service.app:app"]

@@ -1,0 +1,17 @@
+prefect==3.9.6
+dvc==3.67.1
+flaml==2.8.0
+lightgbm==4.7.0
+xgboost==2.1.4
+shap==0.51.0
+lime==0.2.0.1
+numba==0.68.1
+llvmlite==0.50.0
+matplotlib==3.11.2
+seaborn==0.13.2
+skops==0.16.0
+scikit-learn==1.9.1
+numpy==2.4.6
+pandas==3.1.2
+scipy==1.17.1
+joblib==1.6.0

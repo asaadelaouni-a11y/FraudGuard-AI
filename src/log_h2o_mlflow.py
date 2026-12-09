@@ -7,7 +7,8 @@ ROOT = Path(__file__).resolve().parents[1]
 with open(ROOT / "reports/h2o_metrics.json") as f:
     report = json.load(f)
 
-mlflow.set_tracking_uri("http://127.0.0.1:5000")
+import os
+mlflow.set_tracking_uri(os.getenv("MLFLOW_TRACKING_URI", "http://127.0.0.1:5000"))
 mlflow.set_experiment("FraudGuard-H2O-AutoML")
 
 with mlflow.start_run(run_name="H2O-GLM-Validation") as run:

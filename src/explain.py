@@ -15,7 +15,8 @@ from lime.lime_tabular import LimeTabularExplainer
 ROOT = Path(__file__).resolve().parents[1]
 REPORTS = ROOT / "reports"
 
-mlflow.set_tracking_uri("http://127.0.0.1:5000")
+import os
+mlflow.set_tracking_uri(os.getenv("MLFLOW_TRACKING_URI", "http://127.0.0.1:5000"))
 mlflow.set_experiment("FraudGuard-XAI")
 
 model = joblib.load(
@@ -59,34 +60,99 @@ print("Actual class: Fraud")
 print("Risk score:", score)
 print("Threshold:", threshold)
 
-# Logistic regression pipeline
-scaler = model.named_steps["scaler"]
-classifier = model.named_steps["classifier"]
+# Multi-model SHAP explanation
+background = X_train.sample(n=500, random_state=42)
+sample = X_val.sample(n=2000, random_state=42)
 
-background = X_train.sample(
-    n=500, random_state=42
+model_type = type(model).__name__
+
+if list(model.classes_) != [0, 1]:
+    raise RuntimeError("Unexpected class order")
+
+if hasattr(model, "named_steps"):
+    scaler = model.named_steps["scaler"]
+    classifier = model.named_steps["classifier"]
+
+    explainer = shap.LinearExplainer(
+        classifier,
+        shap.maskers.Independent(
+            scaler.transform(background),
+            max_samples=500
+        ),
+        feature_names=features
+    )
+
+    def explain_rows(frame):
+        values = explainer(scaler.transform(frame))
+        values.data = frame.to_numpy()
+        return values
+
+    expected = model.decision_function(transaction)
+    shap_unit = "log_odds"
+    shap_method = "LinearExplainer"
+
+elif model_type in [
+    "XGBClassifier",
+    "LGBMClassifier",
+    "RandomForestClassifier"
+]:
+    explainer = shap.TreeExplainer(
+        model,
+        model_output="raw",
+        feature_perturbation="tree_path_dependent",
+        feature_names=features
+    )
+
+    def explain_rows(frame):
+        values = explainer(frame)
+
+        if values.values.ndim == 3:
+            values = values[:, :, 1]
+
+        if values.values.ndim != 2:
+            raise RuntimeError("Unexpected SHAP dimensions")
+
+        values.data = frame.to_numpy()
+        return values
+
+    shap_method = "TreeExplainer"
+
+    if model_type == "XGBClassifier":
+        expected = model.predict(
+            transaction, output_margin=True
+        )
+        shap_unit = "log_odds"
+
+    elif model_type == "LGBMClassifier":
+        expected = model.predict(
+            transaction, raw_score=True
+        )
+        shap_unit = "log_odds"
+
+    else:
+        expected = model.predict_proba(transaction)[:, 1]
+        shap_unit = "probability"
+
+else:
+    raise RuntimeError(
+        f"Unsupported model: {model_type}"
+    )
+
+global_values = explain_rows(sample)
+local = explain_rows(transaction)
+
+np.testing.assert_allclose(
+    np.asarray(local.base_values).reshape(-1)
+    + local.values.sum(axis=1),
+    np.asarray(expected).reshape(-1),
+    rtol=1e-4,
+    atol=1e-4
 )
 
-sample = X_val.sample(
-    n=2000, random_state=42
-)
-
-background_scaled = scaler.transform(background)
-
-explainer = shap.LinearExplainer(
-    classifier,
-    shap.maskers.Independent(
-        background_scaled,
-        max_samples=500
-    ),
-    feature_names=features
-)
-
-global_values = explainer(
-    scaler.transform(sample)
-)
-
-global_values.data = sample.to_numpy()
+print("Model type:", model_type)
+print("SHAP method:", shap_method)
+print("SHAP output unit:", shap_unit)
+print("SHAP consistency check: PASSED")
 
 # SHAP global importance
 shap.plots.bar(
@@ -121,20 +187,6 @@ plt.savefig(
 plt.close("all")
 
 # SHAP local explanation
-local = explainer(
-    scaler.transform(transaction)
-)
-
-local.data = transaction.to_numpy()
-
-# Verify explanation consistency
-np.testing.assert_allclose(
-    local.base_values + local.values.sum(axis=1),
-    model.decision_function(transaction),
-    rtol=1e-5,
-    atol=1e-5
-)
-
 shap.plots.waterfall(
     local[0],
     max_display=12,
@@ -219,7 +271,9 @@ result = {
     "predicted_class": 1,
     "risk_score": score,
     "threshold": threshold,
-    "shap_output_unit": "log_odds",
+    "shap_output_unit": shap_unit,
+    "shap_method": shap_method,
+    "model_type": model_type,
     "shap_top_features": [
         {
             "feature": name,

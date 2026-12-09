@@ -32,10 +32,10 @@ API_KEY = os.getenv("API_KEY")
 if not API_KEY:
     raise RuntimeError("API_KEY is missing")
 
-with open(ROOT / "models/candidate/metadata.json") as f:
+with open(ROOT / "docker/deployment/v1/metadata.json") as f:
     metadata = json.load(f)
 
-with open(ROOT / "reports/registry_info.json") as f:
+with open(ROOT / "docker/deployment/v1/registry_info.json") as f:
     registry = json.load(f)
 
 FEATURES = metadata["features"]
@@ -45,7 +45,7 @@ DAILY_BUDGET = int(metadata["daily_alert_budget"])
 MODEL_VERSION = registry["version"]
 MODEL_NAME = registry["model_name"]
 
-mlflow.set_tracking_uri("http://127.0.0.1:5000")
+mlflow.set_tracking_uri(os.getenv("MLFLOW_TRACKING_URI", "http://127.0.0.1:5000"))
 
 MODEL_URI = f"models:/{MODEL_NAME}/{MODEL_VERSION}"
 

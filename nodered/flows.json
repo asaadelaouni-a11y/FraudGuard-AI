@@ -47,7 +47,7 @@
         "f7a6000000000004"
       ]
     ],
-    "func": "msg.startedAt = Date.now();\nmsg.check = \"health\";\nmsg.requestTimeout = 3000;\nmsg.headers = {};\nreturn msg;",
+    "func": "msg.startedAt = Date.now();\nmsg.check = \"health\";\nmsg.requestTimeout = 3000;\nmsg.headers = {};\nconst base = env.get(\"FRAUD_API_URL\") || \"http://127.0.0.1:8000\";\nmsg.url = base + \"/health\";\nreturn msg;",
     "outputs": 1,
     "timeout": 0,
     "noerr": 0,
@@ -70,7 +70,7 @@
     "method": "GET",
     "ret": "obj",
     "paytoqs": "ignore",
-    "url": "http://127.0.0.1:8000/health",
+    "url": "",
     "tls": "",
     "persist": false,
     "proxy": "",
@@ -94,7 +94,7 @@
         "f7a6000000000007"
       ]
     ],
-    "func": "if (msg.statusCode !== 200 || !msg.payload || msg.payload.model_loaded !== true || msg.payload.status !== \"healthy\") {\n    msg.problem = \"FASTAPI_UNAVAILABLE\";\n    return [null, msg];\n}\nmsg.health_ms = Date.now() - msg.startedAt;\nconst key = env.get(\"FRAUDGUARD_API_KEY\");\nif (!key) {\n    msg.problem = \"MONITOR_KEY_MISSING\";\n    return [null, msg];\n}\nmsg.check = \"budget\";\nmsg.budgetStart = Date.now();\nmsg.headers = {\"X-API-Key\": key};\nmsg.requestTimeout = 3000;\nmsg.payload = \"\";\nreturn [msg, null];",
+    "func": "if (msg.statusCode !== 200 || !msg.payload || msg.payload.model_loaded !== true || msg.payload.status !== \"healthy\") {\n    msg.problem = \"FASTAPI_UNAVAILABLE\";\n    return [null, msg];\n}\nmsg.health_ms = Date.now() - msg.startedAt;\nconst key = env.get(\"FRAUDGUARD_API_KEY\");\nif (!key) {\n    msg.problem = \"MONITOR_KEY_MISSING\";\n    return [null, msg];\n}\nmsg.check = \"budget\";\nmsg.url = (env.get(\"FRAUD_API_URL\") || \"http://127.0.0.1:8000\") + \"/v1/budget\";\nmsg.budgetStart = Date.now();\nmsg.headers = {\"X-API-Key\": key};\nmsg.requestTimeout = 3000;\nmsg.payload = \"\";\nreturn [msg, null];",
     "outputs": 2,
     "timeout": 0,
     "noerr": 0,
@@ -117,7 +117,7 @@
     "method": "GET",
     "ret": "obj",
     "paytoqs": "ignore",
-    "url": "http://127.0.0.1:8000/v1/budget",
+    "url": "",
     "tls": "",
     "persist": false,
     "proxy": "",

@@ -116,3 +116,81 @@ def audit_mobile(request):
     except (requests.RequestException, ValueError):
         return error("Audit service unavailable", 503)
     return JsonResponse(data)
+
+
+@never_cache
+@require_GET
+@mobile_required
+def sparkov_audit_mobile(request):
+    try:
+        data = fetch_json(
+            os.getenv(
+                "FRAUD_AUDIT_URL",
+                "http://127.0.0.1:5001"
+            ).rstrip("/"),
+            "/v2/audit"
+        )
+
+        if (
+            not isinstance(data, dict)
+            or len(data.get("features", [])) != 6
+            or data.get("model_name") !=
+                "FraudGuard-Sparkov-LightGBM-6inputs"
+        ):
+            raise ValueError("Invalid audit")
+
+    except (requests.RequestException, ValueError):
+        return error("Audit service unavailable", 503)
+
+    return JsonResponse(data)
+
+
+@csrf_exempt
+@never_cache
+@require_POST
+@mobile_required
+def predict_mobile(request):
+    if request.content_type != "application/json":
+        return error("JSON required", 415)
+
+    if len(request.body) > 4096:
+        return error("Request too large", 413)
+
+    fields = {
+        "amount", "category", "hour",
+        "day_of_week", "customer_age", "distance_band"
+    }
+
+    try:
+        body = json.loads(request.body)
+
+        if not isinstance(body, dict) or set(body) != fields:
+            return error("Six inputs required", 400)
+
+        response = requests.post(
+            settings.FRAUD_API_URL.rstrip("/")
+            + "/v3/predict?explain=true",
+            headers={"X-API-Key": settings.FRAUD_API_KEY},
+            json=body,
+            timeout=(2, 8),
+            allow_redirects=False
+        )
+
+        if response.status_code in (400, 422):
+            return error("Invalid transaction", 422)
+
+        if response.status_code != 200:
+            return error("Prediction unavailable", 503)
+
+        result = response.json()
+
+        if not isinstance(result, dict):
+            return error("Invalid prediction", 503)
+
+        return JsonResponse(result)
+
+    except ValueError:
+        return error("Invalid JSON or response", 400)
+
+    except requests.RequestException:
+        return error("Prediction unavailable", 503)

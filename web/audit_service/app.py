@@ -217,6 +217,31 @@ def audit_interface():
         return render_template_string(AUDIT_PAGE, unavailable=True), 503
 
 
+
+
+@app.get("/v2/audit")
+def sparkov_audit():
+    try:
+        path = Path(__file__).with_name(
+            "sparkov6_report.json"
+        )
+
+        with path.open(encoding="utf-8") as f:
+            report = json.load(f)
+
+        if len(report["features"]) != 6:
+            raise ValueError("Invalid model schema")
+
+        return jsonify(report)
+
+    except (OSError, ValueError, KeyError, TypeError):
+        app.logger.exception("Sparkov audit unavailable")
+
+        return jsonify({
+            "error": "Audit report unavailable"
+        }), 503
+
+
 if __name__ == "__main__":
 
     app.run(

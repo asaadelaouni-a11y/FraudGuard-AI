@@ -1,0 +1,346 @@
+.fg-demo {
+    max-width: 1500px;
+    margin: 0 auto;
+    color: #0f172a;
+}
+
+.fg-demo .demo-header {
+    padding: 34px;
+    background: linear-gradient(120deg,#172554,#1d4ed8,#2563eb);
+    color: white;
+    border-radius: 18px;
+    margin-bottom: 24px;
+}
+
+.fg-demo .demo-header h1 {
+    color: white;
+    font-size: 34px;
+    margin: 12px 0;
+}
+
+.fg-demo .demo-header p {
+    color: #dbeafe;
+    margin-bottom: 18px;
+}
+
+.fg-demo .demo-eyebrow {
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 1.5px;
+    color: #bfdbfe;
+}
+
+.fg-demo .demo-tag {
+    display: inline-block;
+    background: rgba(255,255,255,.13);
+    border: 1px solid rgba(255,255,255,.2);
+    border-radius: 20px;
+    padding: 7px 12px;
+    font-size: 11px;
+    margin-right: 6px;
+}
+
+.fg-demo .demo-layout {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 22px;
+    align-items: start;
+}
+
+.fg-demo .demo-card {
+    min-width: 0;
+    background: white;
+    border: 1px solid #e2e8f0;
+    border-radius: 18px;
+    padding: 26px;
+    box-shadow: 0 5px 18px rgba(15,23,42,.04);
+}
+
+.fg-demo .demo-card h2 {
+    font-size: 21px;
+    margin: 0 0 8px;
+}
+
+.fg-demo .demo-muted {
+    color: #64748b;
+    font-size: 13px;
+}
+
+.fg-demo .demo-examples {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin: 22px 0;
+}
+
+.fg-demo .demo-example {
+    flex: 1;
+    padding: 12px;
+    border-radius: 9px;
+    text-align: center;
+    font-weight: 700;
+    font-size: 12px;
+    text-decoration: none;
+}
+
+.fg-demo .demo-example.normal {
+    background: #ecfdf5;
+    color: #047857;
+    border: 1px solid #a7f3d0;
+}
+
+.fg-demo .demo-example.fraud {
+    background: #fef2f2;
+    color: #b91c1c;
+    border: 1px solid #fecaca;
+}
+
+.fg-demo .demo-fields {
+    display: grid;
+    grid-template-columns: repeat(2,minmax(0,1fr));
+    gap: 18px;
+}
+
+.fg-demo .demo-field {
+    min-width: 0;
+}
+
+.fg-demo .demo-field label {
+    display: block;
+    font-size: 13px;
+    font-weight: 700;
+    margin-bottom: 8px;
+}
+
+.fg-demo .demo-field input,
+.fg-demo .demo-field select {
+    box-sizing: border-box;
+    width: 100%;
+    min-height: 46px;
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-radius: 9px;
+    color: #0f172a;
+    font-size: 14px;
+    padding: 10px;
+}
+
+.fg-demo .demo-field input:focus,
+.fg-demo .demo-field select:focus {
+    outline: 2px solid #93c5fd;
+    border-color: #2563eb;
+}
+
+.fg-demo .demo-field small {
+    display: block;
+    font-size: 11px;
+    color: #64748b;
+    margin-top: 6px;
+    line-height: 1.4;
+}
+
+.fg-demo .demo-submit {
+    width: 100%;
+    padding: 15px;
+    margin-top: 26px;
+    border: none;
+    border-radius: 10px;
+    background: #2563eb;
+    color: white;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.fg-demo .demo-submit:hover {
+    background: #1d4ed8;
+}
+
+.fg-demo .demo-reset {
+    display: block;
+    text-align: center;
+    color: #64748b;
+    font-size: 13px;
+    margin-top: 15px;
+}
+
+.fg-demo .demo-result {
+    text-align: center;
+    border-radius: 14px;
+    padding: 28px 15px;
+    margin: 22px 0;
+}
+
+.fg-demo .demo-result.danger {
+    background: #fef2f2;
+    color: #b91c1c;
+    border: 1px solid #fecaca;
+}
+
+.fg-demo .demo-result.safe {
+    background: #ecfdf5;
+    color: #047857;
+    border: 1px solid #a7f3d0;
+}
+
+.fg-demo .demo-score {
+    display: block;
+    font-size: clamp(26px,3vw,44px);
+    margin: 12px 0;
+    overflow-wrap: anywhere;
+}
+
+.fg-demo .demo-result h3 {
+    color: inherit;
+    margin-bottom: 10px;
+}
+
+.fg-demo .demo-stats {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+}
+
+.fg-demo .demo-stats div {
+    background: #f8fafc;
+    padding: 15px;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+}
+
+.fg-demo .demo-stats small {
+    display: block;
+    color: #64748b;
+    margin-bottom: 8px;
+}
+
+.fg-demo .demo-shap-title {
+    margin-top: 28px;
+    font-size: 18px;
+}
+
+.fg-demo .demo-shap {
+    margin: 22px 0;
+}
+
+.fg-demo .demo-shap-row {
+    display: grid;
+    grid-template-columns: 82px minmax(0,1fr) 76px;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 17px;
+    font-size: 12px;
+}
+
+.fg-demo .demo-shap-row strong {
+    text-align: right;
+}
+
+.fg-demo progress {
+    appearance: none;
+    width: 100%;
+    height: 11px;
+    border: none;
+    border-radius: 20px;
+    overflow: hidden;
+    background: #f1f5f9;
+}
+
+.fg-demo progress::-webkit-progress-bar {
+    background: #f1f5f9;
+}
+
+.fg-demo progress.positive::-webkit-progress-value {
+    background: #ef4444;
+    border-radius: 20px;
+}
+
+.fg-demo progress.negative::-webkit-progress-value {
+    background: #2563eb;
+    border-radius: 20px;
+}
+
+.fg-demo progress.positive::-moz-progress-bar {
+    background: #ef4444;
+}
+
+.fg-demo progress.negative::-moz-progress-bar {
+    background: #2563eb;
+}
+
+.fg-demo .positive-text { color: #dc2626; }
+.fg-demo .negative-text { color: #2563eb; }
+
+.fg-demo .demo-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 15px;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.fg-demo .demo-note {
+    color: #64748b;
+    font-size: 11px;
+    margin-top: 15px;
+}
+
+.fg-demo .demo-empty {
+    display: grid;
+    place-items: center;
+    align-content: center;
+    min-height: 410px;
+    padding: 25px;
+    text-align: center;
+    color: #64748b;
+}
+
+.fg-demo .demo-empty-icon {
+    display: grid;
+    place-items: center;
+    width: 80px;
+    height: 80px;
+    border-radius: 24px;
+    background: #eff6ff;
+    color: #2563eb;
+    margin-bottom: 20px;
+}
+
+.fg-demo .demo-empty-icon svg {
+    width: 38px;
+    height: 38px;
+}
+
+.fg-demo .demo-disclaimer {
+    margin-top: 20px;
+    padding: 15px;
+    background: #eff6ff;
+    color: #475569;
+    border-radius: 10px;
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+.fg-demo .demo-error,
+.fg-demo .errorlist {
+    color: #b91c1c;
+    font-size: 12px;
+    margin-top: 10px;
+}
+
+@media(max-width:1100px) {
+    .fg-demo .demo-layout {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media(max-width:550px) {
+    .fg-demo .demo-fields {
+        grid-template-columns: 1fr;
+    }
+
+    .fg-demo .demo-card,
+    .fg-demo .demo-header {
+        padding: 18px;
+    }
+}

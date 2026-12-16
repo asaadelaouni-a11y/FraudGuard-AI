@@ -20,7 +20,7 @@ spec:
     spec:
       containers:
         - name: api
-          image: fraudguard-core:2.0
+          image: fraudguard-core:sparkov6
           imagePullPolicy: Never
           ports:
             - containerPort: 8000

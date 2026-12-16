@@ -312,3 +312,17 @@ def statistics():
             status_code=503,
             detail="Database unavailable"
         )
+
+from api.sparkov import router as sparkov_router
+
+app.include_router(
+    sparkov_router,
+    dependencies=[Depends(verify_key)]
+)
+
+from api.sparkov6 import router as sparkov6_router
+
+app.include_router(
+    sparkov6_router,
+    dependencies=[Depends(verify_key)]
+)

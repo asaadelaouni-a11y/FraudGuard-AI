@@ -1,0 +1,250 @@
+{
+  "model_name": "FraudGuard-Sparkov-LightGBM-6inputs",
+  "model_version": "1",
+  "status": "candidate",
+  "dataset": "Sparkov",
+  "dataset_type": "synthetic",
+  "features": [
+    "amount",
+    "category",
+    "hour",
+    "day_of_week",
+    "customer_age",
+    "distance_band"
+  ],
+  "threshold": 0.4520558415756332,
+  "validation": {
+    "Recall": 0.8003901170351105,
+    "Max_daily_alerts": 34,
+    "Mean_latency_ms": 15.14320200029033,
+    "P99_latency_ms": 26.50623300010918
+  },
+  "test": {
+    "Model": "LightGBM_6_inputs",
+    "Threshold": 0.4520558415756332,
+    "Transactions": 555719,
+    "Evaluated": 555719,
+    "Unsupported": 0,
+    "Coverage": 1.0,
+    "Accuracy": 0.9987079801122509,
+    "Recall": 0.7710955710955711,
+    "Precision": 0.8793195108984583,
+    "F1": 0.821659215101838,
+    "ROC_AUC": 0.9971232745403859,
+    "Average_Precision": 0.8774457070956072,
+    "TP": 1654,
+    "TN": 553347,
+    "FP": 227,
+    "FN": 491,
+    "Unsupported_frauds": 0,
+    "Max_daily_alerts": 33
+  },
+  "test_reused": true,
+  "comparison": [
+    {
+      "Model": "LightGBM_6_inputs",
+      "Threshold": 0.4520558415756332,
+      "Accuracy": 0.9983958971986041,
+      "Recall": 0.8003901170351105,
+      "Precision": 0.9186567164179105,
+      "F1": 0.8554551772063933,
+      "ROC_AUC": 0.9984236974836094,
+      "Average_Precision": 0.916751567253601,
+      "Alerts": 1340
+    },
+    {
+      "Model": "InterpretML_EBM_6inputs",
+      "Threshold": 0.10368270564198973,
+      "Accuracy": 0.9941619912468429,
+      "Recall": 0.8003901170351105,
+      "Precision": 0.5049220672682526,
+      "F1": 0.619215291750503,
+      "ROC_AUC": 0.971150757962991,
+      "Average_Precision": 0.743835880520756,
+      "Alerts": 2438
+    }
+  ],
+  "shap_global": [
+    {
+      "Unnamed: 0": "Montant",
+      "Importance_SHAP": 1.1999058077891442
+    },
+    {
+      "Unnamed: 0": "Categorie",
+      "Importance_SHAP": 1.0087824407079187
+    },
+    {
+      "Unnamed: 0": "Heure",
+      "Importance_SHAP": 0.6979882916824238
+    },
+    {
+      "Unnamed: 0": "Age",
+      "Importance_SHAP": 0.3861994728596727
+    },
+    {
+      "Unnamed: 0": "Jour",
+      "Importance_SHAP": 0.13384461715255347
+    },
+    {
+      "Unnamed: 0": "Distance",
+      "Importance_SHAP": 0.025119205449686356
+    }
+  ],
+  "shap_local": [
+    {
+      "Unnamed: 0": "Montant",
+      "SHAP": 10.33511632909066
+    },
+    {
+      "Unnamed: 0": "Categorie",
+      "SHAP": 0.5812251099440602
+    },
+    {
+      "Unnamed: 0": "Heure",
+      "SHAP": 3.874724095400106
+    },
+    {
+      "Unnamed: 0": "Jour",
+      "SHAP": 0.05222605882210683
+    },
+    {
+      "Unnamed: 0": "Age",
+      "SHAP": 1.063157737054429
+    },
+    {
+      "Unnamed: 0": "Distance",
+      "SHAP": -0.028377984344738587
+    }
+  ],
+  "lime": {
+    "model_score": 0.9959373193730537,
+    "threshold": 0.4520558415756332,
+    "local_r2": 0.03875991533546608
+  },
+  "lime_contributions": [
+    {
+      "Condition": "Categorie=shopping_pos",
+      "Contribution": -0.03090830147786994
+    },
+    {
+      "Condition": "Distance=0-50",
+      "Contribution": -0.0011245418927381245
+    },
+    {
+      "Condition": "Jour=Jeudi",
+      "Contribution": 0.008322030943635716
+    },
+    {
+      "Condition": "Age > 56.00",
+      "Contribution": 0.015286132887717267
+    },
+    {
+      "Condition": "Heure=22",
+      "Contribution": 0.04852059717635337
+    },
+    {
+      "Condition": "Montant > 82.56",
+      "Contribution": 0.06694780268757472
+    }
+  ],
+  "fairlearn": {
+    "metrics": {
+      "gender_recall_gap": 0.08361551693778868,
+      "age_recall_gap": 0.2606203048807274
+    },
+    "gender": [
+      {
+        "gender": "Femmes",
+        "Recall": 0.7600502512562815,
+        "Precision": 0.8870967741935484,
+        "False_Positive_Rate": 0.0005450131298617649,
+        "Transactions": 142077.0,
+        "Fraudes": 796.0
+      },
+      {
+        "gender": "Hommes",
+        "Recall": 0.8436657681940701,
+        "Precision": 0.9513677811550152,
+        "False_Positive_Rate": 0.0002746403927357616,
+        "Transactions": 117258.0,
+        "Fraudes": 742.0
+      }
+    ],
+    "age": [
+      {
+        "customer_age": "Moins de 30 ans",
+        "Recall": 0.7302904564315352,
+        "Precision": 0.88,
+        "False_Positive_Rate": 0.000514734268433921,
+        "Transactions": 46867.0,
+        "Fraudes": 241.0
+      },
+      {
+        "customer_age": "30-44 ans",
+        "Recall": 0.6601941747572816,
+        "Precision": 0.8580441640378549,
+        "False_Positive_Rate": 0.0005192347633443334,
+        "Transactions": 87078.0,
+        "Fraudes": 412.0
+      },
+      {
+        "customer_age": "45-59 ans",
+        "Recall": 0.8487584650112867,
+        "Precision": 0.9306930693069307,
+        "False_Positive_Rate": 0.00041177681696520483,
+        "Transactions": 68441.0,
+        "Fraudes": 443.0
+      },
+      {
+        "customer_age": "60 ans et plus",
+        "Recall": 0.920814479638009,
+        "Precision": 0.9713603818615751,
+        "False_Positive_Rate": 0.0002123630700621162,
+        "Transactions": 56949.0,
+        "Fraudes": 442.0
+      }
+    ]
+  },
+  "interpretml": {
+    "training_rows": 200000,
+    "metrics": [
+      {
+        "Model": "InterpretML_EBM_6inputs",
+        "Threshold": 0.10368270564198973,
+        "Accuracy": 0.9941619912468429,
+        "Recall": 0.8003901170351105,
+        "Precision": 0.5049220672682526,
+        "F1": 0.619215291750503,
+        "ROC_AUC": 0.971150757962991,
+        "Average_Precision": 0.743835880520756,
+        "Alerts": 2438
+      }
+    ],
+    "importance": [
+      {
+        "Unnamed: 0": "Distance",
+        "Importance": 0.01188085014972222
+      },
+      {
+        "Unnamed: 0": "Age",
+        "Importance": 0.09011458353445784
+      },
+      {
+        "Unnamed: 0": "Jour",
+        "Importance": 0.16266379650193577
+      },
+      {
+        "Unnamed: 0": "Heure",
+        "Importance": 0.7170761721623251
+      },
+      {
+        "Unnamed: 0": "Categorie",
+        "Importance": 1.6470870883297075
+      },
+      {
+        "Unnamed: 0": "Montant",
+        "Importance": 2.0162020182395186
+      }
+    ]
+  }
+}

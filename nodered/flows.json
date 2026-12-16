@@ -219,5 +219,251 @@
     "targetType": "msg",
     "statusVal": "",
     "statusType": "auto"
+  },
+  {
+    "id": "f7a6100000000001",
+    "type": "tab",
+    "label": "FraudGuard - LightGBM Monitoring",
+    "disabled": false,
+    "info": "Monitoring LightGBM six variables"
+  },
+  {
+    "id": "f7a6100000000002",
+    "type": "inject",
+    "z": "f7a6100000000001",
+    "name": "Toutes les 30 s",
+    "x": 130,
+    "y": 100,
+    "wires": [
+      [
+        "f7a6100000000003"
+      ]
+    ],
+    "props": [
+      {
+        "p": "payload"
+      }
+    ],
+    "repeat": "30",
+    "crontab": "",
+    "once": true,
+    "onceDelay": 2,
+    "topic": "",
+    "payload": "",
+    "payloadType": "date"
+  },
+  {
+    "id": "f7a6100000000003",
+    "type": "function",
+    "z": "f7a6100000000001",
+    "name": "Piloter les controles",
+    "x": 400,
+    "y": 200,
+    "wires": [
+      [
+        "f7a6100000000004"
+      ],
+      [
+        "f7a6100000000005"
+      ],
+      [
+        "f7a6100000000006"
+      ],
+      [
+        "f7a6100000000007"
+      ],
+      [
+        "f7a6100000000009"
+      ]
+    ],
+    "func": "\nconst api = (env.get(\"FRAUD_API_URL\") ||\n    \"http://fastapi:8000\").replace(/\\/$/, \"\");\n\nconst audit = \"http://flask:5001\";\nconst key = env.get(\"FRAUDGUARD_API_KEY\");\n\nconst features = [\n    \"amount\", \"category\", \"hour\",\n    \"day_of_week\", \"customer_age\",\n    \"distance_band\"\n];\n\nconst paths = [\n    api + \"/health\",\n    api + \"/v3/model-info\",\n    api + \"/v3/predict?explain=false\",\n    audit + \"/v2/audit\"\n];\n\nconst names = [\n    \"FastAPI\", \"LightGBM\",\n    \"Prediction\", \"Audit Flask\"\n];\n\nfunction finish(status, reason) {\n    const report = {\n        timestamp: new Date().toISOString(),\n        model: \"LightGBM\",\n        version: \"1\",\n        status: status,\n        reason: reason,\n        checks: msg.probe ? msg.probe.checks : {}\n    };\n\n    return [\n        null, null, null, null,\n        {payload: report}\n    ];\n}\n\nfunction send(stage) {\n\n    msg.probe.stage = stage;\n    msg.probe.started = Date.now();\n\n    msg.url = paths[stage];\n    msg.requestTimeout = 6000;\n\n    msg.headers = {\n        \"Accept\": \"application/json\"\n    };\n\n    if (stage !== 0) {\n        msg.headers[\"X-API-Key\"] = key;\n    }\n\n    delete msg.statusCode;\n\n    if (stage === 2) {\n\n        msg.headers[\"Content-Type\"] =\n            \"application/json\";\n\n        msg.payload = {\n            amount: 45.16,\n            category: \"grocery_pos\",\n            hour: 7,\n            day_of_week: 4,\n            customer_age: 38,\n            distance_band: \"50-100\"\n        };\n\n    } else {\n        delete msg.payload;\n    }\n\n    const outputs = [null, null, null, null, null];\n\n    outputs[stage] = msg;\n\n    return outputs;\n}\n\nif (msg.error) {\n    const stage = msg.probe ? msg.probe.stage : -1;\n\n    return finish(\n        \"ERROR\",\n        \"Communication impossible : \" +\n        (names[stage] || \"Monitoring\")\n    );\n}\n\nif (!msg.probe) {\n\n    msg.probe = {checks: {}};\n\n    if (!key) {\n        return finish(\"ERROR\", \"API key unavailable\");\n    }\n\n    return send(0);\n}\n\nconst stage = msg.probe.stage;\nconst p = msg.payload;\nconst elapsed = Date.now() - msg.probe.started;\n\nmsg.probe.checks[names[stage]] = {\n    http_status: msg.statusCode,\n    response_ms: elapsed\n};\n\nif (msg.statusCode !== 200 ||\n    !p || typeof p !== \"object\") {\n\n    return finish(\n        \"ERROR\",\n        names[stage] + \" : reponse HTTP invalide\"\n    );\n}\n\nif (stage === 1) {\n\n    if (\n        p.name !== \"FraudGuard-Sparkov-LightGBM-6inputs\" ||\n        String(p.version) !== \"1\" ||\n        Math.abs(Number(p.threshold) -\n            0.4520558415756332) > 0.000001 ||\n        JSON.stringify(p.features) !==\n            JSON.stringify(features)\n    ) {\n        return finish(\n            \"ERROR\",\n            \"Configuration LightGBM incorrecte\"\n        );\n    }\n}\n\nif (stage === 2) {\n\n    if (\n        p.decision !== \"NORMAL\" ||\n        p.predicted_class !== 0 ||\n        !Number.isFinite(p.risk_score) ||\n        Math.abs(p.risk_score -\n            0.000004300925240962895) > 0.0000001 ||\n        !Number.isFinite(p.inference_ms)\n    ) {\n        return finish(\n            \"ERROR\",\n            \"Prediction de reference incorrecte\"\n        );\n    }\n\n    msg.probe.checks.Prediction.inference_ms =\n        p.inference_ms;\n\n    msg.probe.checks.Prediction.risk_score =\n        p.risk_score;\n\n    msg.probe.slow = p.inference_ms >= 100;\n}\n\nif (stage === 3) {\n\n    if (\n        p.model_name !==\n            \"FraudGuard-Sparkov-LightGBM-6inputs\" ||\n        String(p.model_version) !== \"1\" ||\n        JSON.stringify(p.features) !==\n            JSON.stringify(features)\n    ) {\n        return finish(\n            \"ERROR\",\n            \"Rapport audit incompatible\"\n        );\n    }\n\n    if (msg.probe.slow) {\n        return finish(\n            \"WARNING\",\n            \"Inference individuelle >= 100 ms\"\n        );\n    }\n\n    return finish(\n        \"HEALTHY\",\n        \"Tous les controles sont valides\"\n    );\n}\n\nreturn send(stage + 1);\n",
+    "outputs": 5,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": []
+  },
+  {
+    "id": "f7a6100000000004",
+    "type": "http request",
+    "z": "f7a6100000000001",
+    "name": "GET /health",
+    "x": 760,
+    "y": 80,
+    "wires": [
+      [
+        "f7a6100000000003"
+      ]
+    ],
+    "method": "GET",
+    "ret": "obj",
+    "paytoqs": "ignore",
+    "url": "",
+    "tls": "",
+    "persist": false,
+    "proxy": "",
+    "authType": "",
+    "senderr": false,
+    "headers": []
+  },
+  {
+    "id": "f7a6100000000005",
+    "type": "http request",
+    "z": "f7a6100000000001",
+    "name": "GET /v3/model-info",
+    "x": 760,
+    "y": 140,
+    "wires": [
+      [
+        "f7a6100000000003"
+      ]
+    ],
+    "method": "GET",
+    "ret": "obj",
+    "paytoqs": "ignore",
+    "url": "",
+    "tls": "",
+    "persist": false,
+    "proxy": "",
+    "authType": "",
+    "senderr": false,
+    "headers": []
+  },
+  {
+    "id": "f7a6100000000006",
+    "type": "http request",
+    "z": "f7a6100000000001",
+    "name": "POST /v3/predict",
+    "x": 760,
+    "y": 200,
+    "wires": [
+      [
+        "f7a6100000000003"
+      ]
+    ],
+    "method": "POST",
+    "ret": "obj",
+    "paytoqs": "ignore",
+    "url": "",
+    "tls": "",
+    "persist": false,
+    "proxy": "",
+    "authType": "",
+    "senderr": false,
+    "headers": []
+  },
+  {
+    "id": "f7a6100000000007",
+    "type": "http request",
+    "z": "f7a6100000000001",
+    "name": "GET /v2/audit",
+    "x": 760,
+    "y": 260,
+    "wires": [
+      [
+        "f7a6100000000003"
+      ]
+    ],
+    "method": "GET",
+    "ret": "obj",
+    "paytoqs": "ignore",
+    "url": "",
+    "tls": "",
+    "persist": false,
+    "proxy": "",
+    "authType": "",
+    "senderr": false,
+    "headers": []
+  },
+  {
+    "id": "f7a6100000000008",
+    "type": "catch",
+    "z": "f7a6100000000001",
+    "name": "Erreurs HTTP",
+    "x": 130,
+    "y": 300,
+    "wires": [
+      [
+        "f7a6100000000003"
+      ]
+    ],
+    "scope": [
+      "f7a6100000000004",
+      "f7a6100000000005",
+      "f7a6100000000006",
+      "f7a6100000000007"
+    ],
+    "uncaught": false
+  },
+  {
+    "id": "f7a6100000000009",
+    "type": "function",
+    "z": "f7a6100000000001",
+    "name": "Diagnostic LightGBM",
+    "x": 760,
+    "y": 400,
+    "wires": [
+      [
+        "f7a610000000000a"
+      ],
+      [
+        "f7a610000000000b"
+      ]
+    ],
+    "func": "\nconst p = msg.payload;\n\nconst healthy = p.status === \"HEALTHY\";\n\nnode.status({\n    fill: healthy ? \"green\" :\n        p.status === \"WARNING\" ? \"yellow\" : \"red\",\n    shape: \"dot\",\n    text: p.status\n});\n\nconst signature = p.status + \"|\" + p.reason;\nconst previous = context.get(\"lastStatus\");\n\ncontext.set(\"lastStatus\", signature);\n\nlet incident = null;\n\nif (!healthy && signature !== previous) {\n\n    incident = {\n        payload: JSON.stringify(p)\n    };\n}\n\nreturn [{payload: p}, incident];\n",
+    "outputs": 2,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": []
+  },
+  {
+    "id": "f7a610000000000a",
+    "type": "debug",
+    "z": "f7a6100000000001",
+    "name": "Etat LightGBM",
+    "x": 1080,
+    "y": 360,
+    "wires": [],
+    "active": true,
+    "tosidebar": true,
+    "console": false,
+    "tostatus": false,
+    "complete": "payload",
+    "targetType": "msg"
+  },
+  {
+    "id": "f7a610000000000b",
+    "type": "file",
+    "z": "f7a6100000000001",
+    "name": "Journal des incidents",
+    "x": 1080,
+    "y": 440,
+    "wires": [
+      [
+        "f7a610000000000c"
+      ]
+    ],
+    "filename": "/fraudguard/reports/sparkov_monitoring.jsonl",
+    "filenameType": "str",
+    "appendNewline": true,
+    "createDir": false,
+    "overwriteFile": "false",
+    "encoding": "none"
+  },
+  {
+    "id": "f7a610000000000c",
+    "type": "debug",
+    "z": "f7a6100000000001",
+    "name": "Incident sauvegarde",
+    "x": 1320,
+    "y": 440,
+    "wires": [],
+    "active": true,
+    "tosidebar": true,
+    "console": false,
+    "tostatus": false,
+    "complete": "payload",
+    "targetType": "msg"
   }
 ]

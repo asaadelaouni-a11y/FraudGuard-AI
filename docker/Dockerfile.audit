@@ -5,5 +5,6 @@ COPY docker/requirements-audit.txt /tmp/requirements-audit.txt
 RUN python -m pip install --only-binary=:all: -r /tmp/requirements-audit.txt && python -m pip check
 COPY web/audit_service/app.py /app/web/audit_service/app.py
 COPY reports/h2o_metrics.json reports/interpretml_metrics.json reports/fairlearn_metrics.json /app/reports/
+COPY web/audit_service/sparkov6_report.json /app/web/audit_service/sparkov6_report.json
 EXPOSE 5001
 CMD ["gunicorn", "--bind", "0.0.0.0:5001", "--workers", "1", "--threads", "2", "web.audit_service.app:app"]

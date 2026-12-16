@@ -1,0 +1,197 @@
+{% extends "shell.html" %}
+{% load static l10n %}
+
+{% block title %}Tester une transaction | FraudGuard-AI{% endblock %}
+{% block crumb %}Tester une transaction{% endblock %}
+
+{% block scripts %}
+<link rel="stylesheet" href="{% static 'sparkov_demo.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="fg-demo">
+
+    <header class="demo-header">
+        <div class="demo-eyebrow">FRAUDGUARD-AI | INTELLIGENCE ARTIFICIELLE</div>
+        <h1>Tester une transaction</h1>
+        <p>Analysez le risque de fraude avec LightGBM et les explications SHAP en temps réel.</p>
+        <span class="demo-tag">LightGBM - 6 variables</span>
+        <span class="demo-tag">Mode démonstration</span>
+    </header>
+
+    <div class="demo-layout">
+
+        <section class="demo-card">
+            <h2>Informations de la transaction</h2>
+            <p class="demo-muted">Renseignez les six variables du modèle.</p>
+
+            <div class="demo-examples">
+                <a href="?example=normal" class="demo-example normal">
+                    Exemple normal
+                </a>
+                <a href="?example=fraud" class="demo-example fraud">
+                    Exemple frauduleux
+                </a>
+            </div>
+
+            <form method="post">
+                {% csrf_token %}
+                {{ form.non_field_errors }}
+
+                <div class="demo-fields">
+                    {% for field in form %}
+                    <div class="demo-field">
+
+                        {{ field.label_tag }}
+                        {{ field }}
+                        {{ field.errors }}
+
+                        <small>
+                        {% if field.name == "amount" %}
+                            Montant total de la transaction
+                        {% elif field.name == "category" %}
+                            Activité du commerçant
+                        {% elif field.name == "hour" %}
+                            Heure locale de la transaction
+                        {% elif field.name == "day_of_week" %}
+                            Jour de la transaction
+                        {% elif field.name == "customer_age" %}
+                            Age du client en années
+
+{% elif field.name == "distance_band" %}
+    Distance estimee entre le domicile et le commercant.
+    Les distances superieures a 200 km ne sont pas supportees.
+{% endif %}
+                        </small>
+
+                    </div>
+                    {% endfor %}
+                </div>
+
+                <button type="submit" class="demo-submit">
+                    Analyser la transaction
+                </button>
+
+                <a href="{% url 'sparkov_demo' %}" class="demo-reset">
+                    Réinitialiser
+                </a>
+            </form>
+
+            {% if error %}
+                <div class="demo-error" role="alert">{{ error }}</div>
+            {% endif %}
+        </section>
+
+        <section class="demo-card">
+            <h2>Résultat de l'analyse</h2>
+
+            {% if result %}
+
+                <div class="demo-result {% if result.is_fraud %}danger{% else %}safe{% endif %}">
+
+                    <span>Score de fraude</span>
+
+                    <strong class="demo-score">
+                        {% if result.is_fraud %}
+                            {{ result.risk_percent|floatformat:2 }} %
+                        {% else %}
+                            {{ result.risk_percent|floatformat:6 }} %
+                        {% endif %}
+                    </strong>
+
+                    <h3>
+                        {% if result.is_fraud %}
+                            Fraude suspectée
+                        {% else %}
+                            Transaction normale
+                        {% endif %}
+                    </h3>
+
+                    <p>Seuil de décision :
+                        {{ result.threshold_percent|floatformat:2 }} %
+                    </p>
+
+                </div>
+
+                <div class="demo-stats">
+                    <div>
+                        <small>Algorithme</small>
+                        <strong>LightGBM</strong>
+                    </div>
+                    <div>
+                        <small>Temps d'inférence</small>
+                        <strong>{{ result.inference_ms|floatformat:2 }} ms</strong>
+                    </div>
+                </div>
+
+
+    {% if result.distance_warning %}
+    <div class="demo-disclaimer">
+        Attention : la tranche de 100 a 200 km est
+        partiellement representee dans les donnees.
+    </div>
+    {% endif %}
+
+    <h3 class="demo-shap-title">Explication SHAP</h3>
+                <p class="demo-muted">
+                    Contribution de chaque variable au score brut.
+                </p>
+
+                <div class="demo-shap">
+                    {% for c in result.explanation.contributions %}
+
+                    <div class="demo-shap-row">
+                        <span>{{ c.feature }}</span>
+
+                        <progress
+                            class="{% if c.positive %}positive{% else %}negative{% endif %}"
+                            value="{{ c.width|unlocalize }}"
+                            max="100">
+                        </progress>
+
+                        <strong class="{% if c.positive %}positive-text{% else %}negative-text{% endif %}">
+                            {% if c.positive %}+{% endif %}{{ c.contribution|floatformat:4 }}
+                        </strong>
+                    </div>
+
+                    {% endfor %}
+                </div>
+
+                <div class="demo-legend">
+                    <span class="positive-text">Rouge : augmente le score</span>
+                    <span class="negative-text">Bleu : diminue le score</span>
+                </div>
+
+                <p class="demo-note">
+                    Les contributions SHAP sont exprimées en log-odds,
+                    et non en pourcentage.
+                </p>
+
+            {% else %}
+
+                <div class="demo-empty">
+                    <div class="demo-empty-icon">
+                        {% include "icon.html" with name="shield" %}
+                    </div>
+                    <h3>En attente d'analyse</h3>
+                    <p>Renseignez les informations ou sélectionnez un exemple pour lancer une prédiction.</p>
+                </div>
+
+            {% endif %}
+
+        </section>
+
+    </div>
+
+    <div class="demo-disclaimer">
+        Modèle candidat entraîné sur des données simulées Sparkov.
+        Les tests effectués ici ne modifient pas l'historique bancaire
+        ni le budget d'alertes.
+    </div>
+
+</div>
+{% endblock %}
+
+{% block footer %}
+FraudGuard-AI - LightGBM - Explainable AI
+{% endblock %}

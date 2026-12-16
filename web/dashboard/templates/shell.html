@@ -22,8 +22,12 @@
             <a href="{% url 'dashboard' %}#transactions" data-page="transactions">{% include "icon.html" with name="list" %}Historique</a>
             <a href="{% url 'dashboard' %}#alerts" data-page="alerts">{% include "icon.html" with name="bell" %}Alertes</a>
             <a href="{% url 'dashboard' %}#model" data-page="model">{% include "icon.html" with name="chart" %}Analytique</a>
-            <a href="{% url 'audit' %}" {% if request.resolver_match.url_name == "audit" %}aria-current="page"{% endif %}>{% include "icon.html" with name="scan" %}Audit IA</a>
-        </nav>
+            <a href="{% url 'audit' %}" {% if request.resolver_match.url_name == "audit" %}aria-current="page"{% endif %}>{% include "icon.html" with name="scan" %}Audit historique</a>
+
+            <a href="{% url 'sparkov_demo' %}" {% if request.resolver_match.url_name == "sparkov_demo" %}aria-current="page"{% endif %}>{% include "icon.html" with name="shield" %}Tester une transaction</a>
+
+        <a href="{% url 'audit_sparkov' %}" {% if request.resolver_match.url_name == "audit_sparkov" %}aria-current="page"{% endif %}>{% include "icon.html" with name="scan" %}Audit IA</a>
+    </nav>
         <div class="account">
             <span class="avatar" aria-hidden="true">{{ request.user.username|slice:":1"|upper }}</span>
             <div class="account-name"><strong title="{{ request.user.username }}">{{ request.user.username }}</strong><small>Espace analyste</small></div>

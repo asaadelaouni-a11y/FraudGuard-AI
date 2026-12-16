@@ -1,0 +1,243 @@
+﻿{% extends "shell.html" %}
+
+{% block title %}Audit IA | FraudGuard-AI{% endblock %}
+{% block crumb %}Audit IA - LightGBM{% endblock %}
+
+{% block content %}
+
+<header class="page-head">
+    <div>
+        <h1>Audit IA</h1>
+        <p>Explicabilit&eacute;, &eacute;quit&eacute; et validation de LightGBM.</p>
+    </div>
+    <a class="button" href="{% url 'audit_sparkov' %}">
+        Actualiser
+    </a>
+    <a class="button" href="{% url 'audit' %}">
+        Audit historique
+    </a>
+</header>
+
+{% if unavailable %}
+
+<section class="panel state" role="alert">
+    <h2>Service d'audit indisponible</h2>
+    <p>Veuillez v&eacute;rifier le service Flask.</p>
+</section>
+
+{% else %}
+
+<section class="kpis">
+
+    <article class="kpi">
+        <span class="tile blue">
+            {% include "icon.html" with name="scan" %}
+        </span>
+        <div>
+            <p>Mod&egrave;le de d&eacute;monstration</p>
+            <strong>LightGBM</strong>
+            <small>Version {{ version }} - 6 variables</small>
+        </div>
+    </article>
+
+    <article class="kpi">
+        <span class="tile green">
+            {% include "icon.html" with name="check" %}
+        </span>
+        <div>
+            <p>Recall validation</p>
+            <strong>{{ recall }}</strong>
+            <small>Seuil : {{ threshold }}</small>
+        </div>
+    </article>
+
+    <article class="kpi">
+        <span class="tile amber">
+            {% include "icon.html" with name="chart" %}
+        </span>
+        <div>
+            <p>Recall test</p>
+            <strong>{{ test_recall }}</strong>
+            <small>Objectif : 80 %</small>
+        </div>
+    </article>
+
+    <article class="kpi">
+        <span class="tile blue">
+            {% include "icon.html" with name="shield" %}
+        </span>
+        <div>
+            <p>Statut du mod&egrave;le</p>
+            <strong>Candidat</strong>
+            <small>Mode d&eacute;monstration</small>
+        </div>
+    </article>
+
+</section>
+
+<section class="panel">
+    <div class="section-head">
+        <div>
+            <h2>Comparaison des mod&egrave;les</h2>
+            <p>LightGBM et InterpretML - Validation</p>
+        </div>
+    </div>
+
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>Mod&egrave;le</th>
+                    <th>Recall</th>
+                    <th>Precision</th>
+                    <th>F1-score</th>
+                    <th>Average Precision</th>
+                    <th>Alertes</th>
+                </tr>
+            </thead>
+            <tbody>
+            {% for row in models %}
+                <tr>
+                    <td><strong>{{ row.name }}</strong></td>
+                    <td>{{ row.recall }}</td>
+                    <td>{{ row.precision }}</td>
+                    <td>{{ row.f1 }}</td>
+                    <td>{{ row.ap }}</td>
+                    <td>{{ row.alerts }}</td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <p class="caption">
+        EBM est entra&icirc;n&eacute; sur un &eacute;chantillon de
+        200 000 transactions. La comparaison reste indicative.
+    </p>
+</section>
+
+<section class="panel">
+    <div class="section-head">
+        <div>
+            <h2>Importance globale - SHAP</h2>
+            <p>Contributions moyennes absolues en log-odds</p>
+        </div>
+    </div>
+
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>Variable</th>
+                    <th>Importance SHAP</th>
+                </tr>
+            </thead>
+            <tbody>
+            {% for row in shap_rows %}
+                <tr>
+                    <td>{{ row.name }}</td>
+                    <td>{{ row.importance }}</td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<section class="panel">
+    <div class="section-head">
+        <div>
+            <h2>LIME - Explication locale</h2>
+            <p>Comparaison avec SHAP</p>
+        </div>
+    </div>
+
+    <p>Fid&eacute;lit&eacute; locale R&sup2; :
+        <strong>{{ lime_r2 }}</strong>
+    </p>
+
+    <p class="caption">
+        Fid&eacute;lit&eacute; faible : SHAP reste la
+        m&eacute;thode principale d'explication.
+    </p>
+</section>
+
+<section class="panel">
+
+    <div class="section-head">
+        <div>
+            <h2>Fairlearn - Audit de l'&eacute;quit&eacute;</h2>
+            <p>&Eacute;carts de performance entre groupes</p>
+        </div>
+    </div>
+
+    <p>
+        &Eacute;cart de Recall selon le genre :
+        <strong>{{ gender_gap }}</strong>
+    </p>
+
+    <p>
+        &Eacute;cart de Recall selon l'&acirc;ge :
+        <strong>{{ age_gap }}</strong>
+    </p>
+
+    {% for group in groups %}
+
+        <h3 style="margin:20px 0 10px">{{ group.label }}</h3>
+
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Groupe</th>
+                        <th>Transactions</th>
+                        <th>Fraudes</th>
+                        <th>Recall</th>
+                        <th>Precision</th>
+                        <th>FPR</th>
+                    </tr>
+                </thead>
+                <tbody>
+                {% for row in group.rows %}
+                    <tr>
+                        <td><strong>{{ row.name }}</strong></td>
+                        <td>{{ row.count }}</td>
+                        <td>{{ row.frauds }}</td>
+                        <td>{{ row.recall }}</td>
+                        <td>{{ row.precision }}</td>
+                        <td>{{ row.fpr }}</td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+    {% endfor %}
+
+    <p class="caption">
+        Ces &eacute;carts sont mesur&eacute;s sur des
+        donn&eacute;es simul&eacute;es et ne prouvent pas
+        une discrimination r&eacute;elle.
+    </p>
+
+</section>
+
+<section class="panel">
+    <h2>Limites du mod&egrave;le</h2>
+    <p>
+        Recall sur le test : {{ test_recall }}.
+        Precision : {{ test_precision }}.
+    </p>
+    <p>
+        Jeu de test d&eacute;j&agrave; consult&eacute;.
+        Objectif de Recall non atteint sur le test.
+        Mod&egrave;le non promu en production.
+    </p>
+</section>
+
+{% endif %}
+{% endblock %}
+
+{% block footer %}
+FraudGuard-AI - Audit LightGBM - Rapports en lecture seule
+{% endblock %}

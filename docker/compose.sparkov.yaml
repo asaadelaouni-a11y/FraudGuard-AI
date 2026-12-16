@@ -1,0 +1,7 @@
+services:
+  fastapi:
+    image: fraudguard-core:sparkov6
+  django:
+    image: fraudguard-web:sparkov6-audit
+  flask:
+    image: fraudguard-audit:sparkov6

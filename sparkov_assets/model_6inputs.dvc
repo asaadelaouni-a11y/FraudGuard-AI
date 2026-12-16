@@ -1,0 +1,6 @@
+outs:
+- md5: f13ba3d4239f4c749238ba32051b2902.dir
+  size: 378386
+  nfiles: 1
+  hash: md5
+  path: model_6inputs
